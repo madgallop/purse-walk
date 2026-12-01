@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T21:41:26Z",
+ "generated": "2026-12-01T21:45:06Z",
  "walkers": {
   "amy": {
    "name": "Amy"
@@ -12,8 +12,8 @@
   {
    "who": "amy",
    "name": "Afternoon Walk",
-   "gpx": "data/amy/Afternoon_Walk.gpx",
-   "csv": "data/amy/session_001.csv",
+   "gpx": "data/amy/amy_12_1_afternoon.gpx",
+   "csv": "data/amy/amy_12_1_afternoon.csv",
    "start": "2026-12-01T19:49:22Z",
    "duration_s": 655,
    "distance_m": 1237,
