@@ -144,5 +144,14 @@ P.nav = (walkers, active) => {
   el.innerHTML = `<a class="logo" href="./">PURSE ✦</a><a class="pill" href="./"${active == 'home' ? ' aria-current="page"' : ''}>Home</a>` +
     Object.entries(walkers || {}).map(([k, v]) => `<a class="pill" href="walker.html?who=${encodeURIComponent(k)}"${active == k ? ' aria-current="page"' : ''}>${P.esc(v.name)}'s walks</a>`).join('');
 };
+// ---- the turtle, bunny and gerbil walking together at the bottom of every page ----
+P.petRow = () => {
+  if (document.querySelector('.petrow')) return;
+  const row = document.createElement('div'); row.className = 'petrow'; row.setAttribute('aria-label', 'The three purse pets: turtle, bunny and gerbil');
+  const order = [1, 0, 2], draw = f => { row.innerHTML = order.map((id, i) => `<figure>${P.petSVG(id, (f + i) % 2 ? 'b' : 'a', 6).html}<figcaption>${P.PETS[id].name}</figcaption></figure>`).join('') };
+  draw(0); document.body.appendChild(row);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { let f = 0; setInterval(() => draw(++f), 520) }
+};
+if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', P.petRow); else P.petRow();
 return P;
 })();

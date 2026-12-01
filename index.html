@@ -2,13 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PURSE · stress maps of the city</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/purse.css">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 40px;align-items:center;padding-top:clamp(24px,5vw,60px)}
 .hero h1{font-size:clamp(64px,13vw,150px)}
 .hero p.lede{font-size:clamp(17px,1.8vw,20px);max-width:52ch;margin:16px 0 0}
-.purse{width:100%;max-width:420px;justify-self:center}
+.purse{width:100%;max-width:400px;justify-self:center;filter:drop-shadow(8px 10px 0 #ff2fa033)}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:8px}
 .person{background:var(--panel);border:3px solid var(--purple);border-radius:26px;padding:22px;box-shadow:7px 7px 0 var(--pink);display:grid;gap:14px}
 .person .who{display:flex;gap:16px;align-items:center}
@@ -18,7 +18,7 @@
 .person .mini div{background:#f6edff;border-radius:12px;padding:8px 10px}
 :root[data-theme=dark] .person .mini div{background:#3a1559}
 .person .mini small{display:block;font-size:12px;color:var(--mute)}
-.person .mini b{font:400 18px/1.2 "Bungee",sans-serif;white-space:nowrap}
+.person .mini b{font:800 19px/1.2 "Outfit",sans-serif;white-space:nowrap}
 .person ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .person li a{display:flex;justify-content:space-between;gap:12px;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:12px;border:2px solid var(--line);min-height:44px;align-items:center}
 .person li a:hover{border-color:var(--pink)}
@@ -26,7 +26,7 @@
 .person .go{justify-self:start}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;counter-reset:s;padding:0;margin:0;list-style:none}
 .steps li{background:var(--panel);border:2.5px solid var(--purple);border-radius:18px;padding:16px;box-shadow:3px 3px 0 var(--lav);counter-increment:s}
-.steps li::before{content:counter(s);font:400 28px/1 "Bungee",sans-serif;color:var(--pink);display:block;margin-bottom:6px}
+.steps li::before{content:counter(s);font:400 28px/1 "Modak",sans-serif;color:var(--pink);display:block;margin-bottom:6px}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.purse{max-width:300px}}
 </style></head><body>
 <nav class="nav" id="nav"><a class="logo" href="./">PURSE ✦</a></nav>
@@ -36,16 +36,52 @@
     <p class="sub">personal stress maps of the city</p>
     <p class="lede">A purse with a skin-conductance sensor and a pixel pet that panics when you do. We wear it on walks, record the route on Strava, and replay where in the city our stress went up.</p>
   </div>
-  <svg class="purse" viewBox="0 0 400 330" role="img" aria-label="Illustration of the purse with its LCD pet">
-    <defs><linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fb8"/><stop offset="1" stop-color="#8b3dff"/></linearGradient></defs>
-    <path d="M120 120 Q120 30 200 30 Q280 30 280 120" fill="none" stroke="#c9a8ff" stroke-width="18" stroke-linecap="round"/>
-    <path d="M120 120 Q120 30 200 30 Q280 30 280 120" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-    <rect x="40" y="110" width="320" height="200" rx="40" fill="url(#bag)"/>
-    <rect x="40" y="110" width="320" height="56" rx="28" fill="#fff" opacity=".18"/>
-    <rect x="92" y="170" width="216" height="96" rx="16" fill="#6a1fd0" stroke="#ff2fa0" stroke-width="5"/>
-    <g id="lcdpet" transform="translate(147 177)"></g>
-    <g fill="#fff"><path d="M70 140l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M330 280l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".8"/><path d="M335 130l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" opacity=".7"/></g>
-    <circle cx="200" cy="292" r="7" fill="#fff" opacity=".8"/>
+  <svg class="purse" viewBox="0 0 400 420" role="img" aria-label="Drawing of the PURSE: a purple acrylic handbag with lavender handles, a bow, an LCD screen and three etched pixel pets">
+    <defs>
+      <linearGradient id="acr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a26dc"/><stop offset=".5" stop-color="#5c13b4"/><stop offset="1" stop-color="#4a0c98"/></linearGradient>
+      <linearGradient id="lcdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f46a0"/><stop offset="1" stop-color="#1b296a"/></linearGradient>
+    </defs>
+    <!-- handles: back one, then front one with stitching -->
+    <path d="M150 158 C146 62 254 62 250 158" fill="none" stroke="#8c75c2" stroke-width="15" stroke-linecap="round"/>
+    <path d="M132 160 C124 44 276 44 268 160" fill="none" stroke="#a991dc" stroke-width="17" stroke-linecap="round"/>
+    <path d="M132 160 C124 44 276 44 268 160" fill="none" stroke="#efe6ff" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/>
+    <g fill="#8c75c2"><rect x="127" y="140" width="14" height="24" rx="4"/><rect x="259" y="140" width="14" height="24" rx="4"/><rect x="145" y="144" width="14" height="20" rx="4"/><rect x="241" y="144" width="14" height="20" rx="4"/></g>
+    <g fill="none" stroke="#d7d9e2" stroke-width="3"><circle cx="134" cy="166" r="5"/><circle cx="266" cy="166" r="5"/><circle cx="152" cy="167" r="4"/><circle cx="248" cy="167" r="4"/></g>
+    <!-- acrylic body: rounded trapezoid -->
+    <path d="M104 172 L296 172 L358 388 L42 388 Z" fill="url(#acr)" stroke="#5c13b4" stroke-width="18" stroke-linejoin="round"/>
+    <ellipse cx="205" cy="232" rx="95" ry="38" fill="#3a0878" opacity=".35"/>
+    <path d="M104 172 L296 172 L304 200 L97 200 Z" fill="#fff" opacity=".07"/>
+    <!-- slots along the edges -->
+    <g stroke="#3e0a86" stroke-width="3" stroke-linecap="round">
+      <path d="M103 215 l-5 20M88 268 l-5 20M74 322 l-5 20"/><path d="M297 215 l5 20M312 268 l5 20M326 322 l5 20"/><path d="M110 380 h55M235 380 h55"/>
+    </g>
+    <circle cx="120" cy="186" r="6" fill="#d8c6ff"/>
+    <!-- etched PURSE + sparkles -->
+    <text x="200" y="244" text-anchor="middle" font-family="Modak, Impact, sans-serif" font-size="38" fill="#c9b3f3" letter-spacing="1">PURSE</text>
+    <g fill="#c9b3f3">
+      <path d="M114 214 Q114 226 126 226 Q114 226 114 238 Q114 226 102 226 Q114 226 114 214Z"/><path d="M128 236 Q128 242 134 242 Q128 242 128 248 Q128 242 122 242 Q128 242 128 236Z"/>
+      <path d="M286 214 Q286 226 298 226 Q286 226 286 238 Q286 226 274 226 Q286 226 286 214Z"/><path d="M272 236 Q272 242 278 242 Q272 242 272 248 Q272 242 266 242 Q272 242 272 236Z"/>
+    </g>
+    <!-- LCD -->
+    <rect x="134" y="262" width="132" height="52" rx="4" fill="#121212"/>
+    <rect x="141" y="268" width="118" height="40" rx="2" fill="url(#lcdg)"/>
+    <g id="lcdpet" transform="translate(179 272)"></g>
+    <!-- etched pets, bottom left -->
+    <g id="etch" opacity=".9"></g>
+    <!-- bow, top right -->
+    <g fill="#c8b0f6" stroke="#a68be0" stroke-width="1.5">
+      <path d="M290 182 C262 150 250 192 289 186Z"/><path d="M290 182 C318 148 332 192 291 186Z"/>
+      <path d="M289 184 C284 210 278 232 272 258 L280 256 C286 232 290 208 291 186Z"/><path d="M291 184 C298 212 306 236 316 262 L322 256 C312 232 300 208 293 186Z"/>
+      <circle cx="290" cy="183" r="5"/>
+    </g>
+    <!-- sensor mitten keychain, left -->
+    <path d="M120 186 C100 186 84 190 70 200" fill="none" stroke="#d7d9e2" stroke-width="2.5"/>
+    <g transform="translate(-26 4) rotate(-10 78 230)">
+      <path d="M60 206 h34 v40 c0 14 -8 20 -17 20 c-9 0 -17 -6 -17 -20Z" fill="#b8a2e2"/>
+      <path d="M94 228 c10 0 12 14 2 18" fill="none" stroke="#b8a2e2" stroke-width="9" stroke-linecap="round"/>
+      <rect x="58" y="200" width="38" height="12" rx="4" fill="#9580c9"/>
+      <path d="M66 222 v34M74 222 v38M82 222 v38M90 222 v30" stroke="#a48fd6" stroke-width="1.5"/>
+    </g>
   </svg>
 </header>
 
@@ -71,7 +107,10 @@
 {
 const P=PURSE,$=id=>document.getElementById(id);
 // the bunny on the purse's little screen
-$('lcdpet').innerHTML=P.petSVG(0,'a',8).html.replace(/<svg[^>]*>|<\/svg>/g,'').replace(/<rect x="1.5"[^>]*\/>/,'');
+// pixel pets drawn from the purse's own LCD characters
+const pix=(id,pose,px,fill)=>P.petSVG(id,pose,px).html.replace(/<svg[^>]*>|<\/svg>/g,'').replace(/<rect x="1.5"[^>]*\/>/,'').replace(/<g fill="[^"]*">/,`<g fill="${fill}">`);
+$('lcdpet').innerHTML=pix(0,'a',3,'#cfe0ff');
+$('etch').innerHTML=`<g transform="translate(64 330)">${pix(1,'a',3,'#c9b3f3')}</g><g transform="translate(126 330)">${pix(0,'a',3,'#c9b3f3')}</g><g transform="translate(170 330)">${pix(2,'a',3,'#c9b3f3')}</g>`;
 (async()=>{
   try{
     const idx=await P.loadIndex();P.nav(idx.walkers,'home');

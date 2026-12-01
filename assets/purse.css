@@ -1,20 +1,20 @@
 /* PURSE shared styles
    VOICE: Y2K glitter: bubblegum pink, light-to-dark grape purple, chunky block letters
    IDEA: a sticker-bomb walk archive; each person's LCD pet walks a pink glitter map
-   COLOUR and TYPE: pink #ff2fa0, purples #c9a8ff to #4b0fa8 on blush; Bungee blocks, Outfit body */
-:root{color-scheme:light dark;--bg:light-dark(#fff0fb,#1b0729);--ink:light-dark(#2b0a45,#fbe9ff);--mute:light-dark(#7a4f93,#cfaee6);--panel:light-dark(#ffffff,#2a0d40);--line:light-dark(#f3c6ec,#4a1f66);--pink:#ff2fa0;--purple:#8b3dff;--lav:#c9a8ff;--deep:#4b0fa8}
+   COLOUR and TYPE: pink #ff2fa0, purples #c9a8ff to #4b0fa8 on blush; Modak bubble letters, Outfit body */
+:root{color-scheme:light dark;--bg:light-dark(#fff0fb,#1b0729);--ink:light-dark(#6c6880,#dcdae6);--silver:linear-gradient(180deg,#6f6b83 0%,#a6a3b6 40%,#5b576e 60%,#85819a 100%);--mute:light-dark(#7a4f93,#cfaee6);--panel:light-dark(#ffffff,#2a0d40);--line:light-dark(#f3c6ec,#4a1f66);--pink:#ff2fa0;--purple:#8b3dff;--lav:#c9a8ff;--deep:#4b0fa8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.55 "Outfit",system-ui,sans-serif;overflow-x:clip;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg opacity='.35'%3E%3Cpath fill='%23ff2fa0' d='M22 10l2.4 7.6 7.6 2.4-7.6 2.4L22 30l-2.4-7.6L12 20l7.6-2.4z'/%3E%3Cpath fill='%238b3dff' d='M98 64l1.6 4.4 4.4 1.6-4.4 1.6L98 76l-1.6-4.4L92 70l4.4-1.6z'/%3E%3Cpath fill='%23c9a8ff' d='M54 110l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3C/g%3E%3C/svg%3E")}
 a{color:var(--purple)}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1240px;margin:0 auto}
-.blocky{font-family:"Bungee",Impact,sans-serif;font-weight:400}
-h1{font:400 clamp(40px,7vw,80px)/1 "Bungee",Impact,sans-serif;margin:0;letter-spacing:.02em;background:linear-gradient(95deg,var(--pink),var(--purple) 60%,var(--deep));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #ff2fa055);text-wrap:balance}
-h2{font:400 clamp(20px,2.6vw,28px)/1.1 "Bungee",sans-serif;color:var(--purple);margin:0 0 12px}
-.sub{font:400 clamp(15px,2vw,21px)/1.2 "Bungee",sans-serif;color:var(--purple);margin:8px 0 0}
+.blocky{font-family:"Modak",Impact,sans-serif;font-weight:400}
+h1{font:400 clamp(40px,7vw,80px)/1 "Modak",Impact,sans-serif;margin:0;letter-spacing:.02em;background:linear-gradient(95deg,var(--pink),var(--purple) 60%,var(--deep));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #ff2fa055);text-wrap:balance}
+h2{font:400 clamp(20px,2.6vw,28px)/1.1 "Modak",sans-serif;color:var(--purple);margin:0 0 12px}
+.sub{font:400 clamp(15px,2vw,21px)/1.2 "Modak",sans-serif;color:var(--purple);margin:8px 0 0}
 /* top nav */
 .nav{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:14px max(4vw,16px) 0;max-width:1240px;margin:0 auto}
-.nav .logo{font:400 22px/1 "Bungee",sans-serif;color:var(--pink);text-decoration:none;margin-right:auto}
+.nav .logo{font:400 22px/1 "Modak",sans-serif;color:var(--pink);text-decoration:none;margin-right:auto}
 .nav a.pill{font-weight:700;text-decoration:none;color:var(--ink);border:2.5px solid var(--purple);border-radius:999px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;background:var(--panel)}
 .nav a.pill[aria-current]{background:var(--purple);color:#fff}
 /* controls */
@@ -23,23 +23,25 @@ h2{font:400 clamp(20px,2.6vw,28px)/1.1 "Bungee",sans-serif;color:var(--purple);m
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--pink)}
 .btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,.walkcard:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .btn input{display:none}
-.btn.main{background:var(--pink);color:#fff;border-color:var(--pink);min-width:118px;justify-content:center;font-family:"Bungee",sans-serif;font-weight:400}
+.btn.main{background:var(--pink);color:#fff;border-color:var(--pink);min-width:118px;justify-content:center;font-family:"Modak",sans-serif;font-weight:400}
 .seg{display:inline-flex;flex-wrap:wrap;gap:6px;padding:5px;border-radius:999px;background:var(--panel);border:2.5px solid var(--purple);box-shadow:3px 3px 0 var(--pink)}
-.seg button{font:400 14px/1 "Bungee",sans-serif;border:0;border-radius:999px;padding:0 14px;min-height:38px;background:none;color:var(--purple);cursor:pointer}
+.seg button{font:400 14px/1 "Modak",sans-serif;border:0;border-radius:999px;padding:0 14px;min-height:38px;background:none;color:var(--purple);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--purple);color:#fff}
 .status{font-size:14px;color:var(--mute);margin-top:12px}
 .status b{color:var(--ink)}.err{color:var(--pink);font-weight:700}
 /* cards */
 .card{background:var(--panel);border:2.5px solid var(--purple);border-radius:16px;padding:10px 14px;box-shadow:3px 3px 0 var(--lav)}
 .card small{display:block;color:var(--mute);font-size:13px}
-.card span{font:400 21px/1.2 "Bungee",sans-serif;white-space:nowrap}
+.card span{font:800 22px/1.2 "Outfit",sans-serif;white-space:nowrap}
 .card.pet{background:var(--purple);color:#fff;box-shadow:3px 3px 0 var(--pink)}.card.pet small{color:#f3d9ff}
+/* shiny silver for the big numbers */
+.card:not(.pet) span,.person .mini b{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(1px 1px 0 #ffffffcc)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 /* map */
 .map{position:relative;height:min(64vh,600px);border-radius:24px;overflow:hidden;border:0;box-shadow:7px 7px 0 var(--pink);background:#ffd3f1 repeating-linear-gradient(45deg,#ffc4ec 0 2px,transparent 2px 22px)}
 .map .leaflet-tile-pane{filter:sepia(1) hue-rotate(275deg) saturate(2.4) brightness(1.04) contrast(.92)}
 .map .leaflet-control-attribution{background:#fff0fbd9;font-size:11px}
-.map .leaflet-tooltip{font:500 13px "Outfit",sans-serif;border:2px solid var(--purple);border-radius:10px;color:#2b0a45}
+.map .leaflet-tooltip{font:500 13px "Outfit",sans-serif;border:2px solid var(--purple);border-radius:10px;color:#6c6880}
 .glitter{position:absolute;inset:0;pointer-events:none;z-index:450;overflow:hidden}
 .glitter i{position:absolute;width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tw var(--d) ease-in-out infinite;opacity:0}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
@@ -51,7 +53,12 @@ h2{font:400 clamp(20px,2.6vw,28px)/1.1 "Bungee",sans-serif;color:var(--purple);m
 .ramp{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--lav),var(--purple),var(--deep));vertical-align:middle;margin:0 6px}
 .empty{padding:22px;border:2.5px dashed var(--purple);border-radius:18px;color:var(--mute);background:var(--panel)}
 details{margin-top:28px;border-top:2px dashed var(--line);padding-top:12px}
-summary{cursor:pointer;font-family:"Bungee",sans-serif;min-height:44px;display:flex;align-items:center;color:var(--purple)}
+summary{cursor:pointer;font-family:"Modak",sans-serif;min-height:44px;display:flex;align-items:center;color:var(--purple)}
 details p,details li{max-width:70ch;color:var(--mute)}
 footer{color:var(--mute);font-size:13px;padding-bottom:40px}
+/* the three pets, together at the bottom of every page */
+.petrow{display:flex;justify-content:center;align-items:flex-end;gap:clamp(18px,4vw,44px);padding:28px 16px 34px;margin-top:10px;border-top:3px dotted var(--lav)}
+.petrow figure{margin:0;display:grid;justify-items:center;gap:6px}
+.petrow svg{display:block;filter:drop-shadow(3px 4px 0 #ff2fa055)}
+.petrow figcaption{font:400 15px/1 "Modak",sans-serif;color:var(--purple)}
 @media(prefers-reduced-motion:reduce){.glitter i{animation:none;opacity:.55}.ava.st svg{animation:none}}
