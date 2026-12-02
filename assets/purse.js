@@ -10,10 +10,38 @@ P.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>
 P.day = iso => new Date(iso).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 P.clock = iso => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-// ---- stress colour: calm light purple -> stressed dark purple ----
-const C = { calm: [214, 190, 255], mid: [150, 88, 245], hot: [75, 15, 168] };
-P.rampColor = rise => { const k = Math.max(-1, Math.min(1, rise / 8)); const [a, b, u] = k < 0 ? [C.mid, C.calm, -k] : [C.mid, C.hot, k]; return `rgb(${a.map((v, i) => Math.round(P.lerp(v, b[i], u))).join(',')})` };
-P.col = r => (!r || r.off || r.rise == null) ? '#e4dbe8' : r.st == 1 ? 'rgb(58,6,140)' : P.rampColor(r.rise);
+// ---- stress colour: DIVERGING around your baseline ----
+// calmer than baseline -> one hue, at baseline -> white, more stressed -> the other hue.
+// Add another entry here to offer a scheme switch next to the legend.
+P.SCHEMES = {
+  lime:  { name: 'Neon lime ↔ purple', calm: ['#38a80c', '#9cf72e'], stress: ['#b77aff', '#6d1fe8'], flag: '#4b0fa8' }
+};
+P.MID = '#ffffff';
+P.NODATA = '#9a8fa6';   // fingers off / no reading: drawn as a thin dashed line
+let schemeKey = 'lime'; try { schemeKey = localStorage.getItem('purse-scheme') || 'lime' } catch (e) {}
+if (!P.SCHEMES[schemeKey]) schemeKey = 'lime';
+P.scheme = P.SCHEMES[schemeKey]; P.schemeKey = schemeKey;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(P.lerp(v, B[i], k))).join(',')})` };
+// rise in %: +/-8% or more reaches the strongest colour
+P.rampColor = rise => {
+  const S = P.scheme, k = Math.max(-1, Math.min(1, rise / 8)), arm = k < 0 ? [P.MID, S.calm[1], S.calm[0]] : [P.MID, S.stress[0], S.stress[1]];
+  const x = Math.abs(k) * 2, i = Math.min(1, Math.floor(x)); return mix(arm[i], arm[i + 1], x - i);
+};
+P.noData = r => !r || r.off || r.rise == null;
+P.col = r => P.noData(r) ? P.NODATA : r.st == 1 ? P.scheme.flag : P.rampColor(r.rise);
+P.rampCSS = () => 'linear-gradient(90deg,' + [-8, -5, -2.5, 0, 2.5, 5, 8].map(P.rampColor).join(',') + ')';
+// colour legend + scheme switch, filled into any .legend on the page
+P.legend = () => document.querySelectorAll('.legend').forEach(lg => {
+  lg.querySelectorAll('.ramp').forEach(r => r.style.background = P.rampCSS());
+  if (lg.querySelector('.scheme')) return;
+  const other = Object.keys(P.SCHEMES).find(k => k != P.schemeKey);
+  if (!other) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn scheme';
+  b.textContent = 'Try ' + P.SCHEMES[other].name;
+  b.onclick = () => { try { localStorage.setItem('purse-scheme', other) } catch (e) {} location.reload() };
+  lg.appendChild(b);
+});
 
 // ---- the purse's LCD characters, copied from sketch.ino (5x8 pixels each) ----
 const sitL = [0b00000,0b00000,0b00000,0b00000,0b00111,0b11111,0b01111,0b00110], sitR = [0b11011,0b11011,0b11111,0b10101,0b11011,0b11111,0b01110,0b00000];
@@ -134,7 +162,8 @@ P.drawRoute = (layer, walk, { weight = 6, opacity = 1, halo = true, offset = 0 }
   const p = walk.gpx.pts, ll = p.map(q => [q.lat, q.lon]);
   if (halo) L.polyline(ll, { color: '#fff', weight: weight + 3, opacity: Math.min(1, opacity + .2), lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(layer);
   const segs = [];
-  for (let i = 1; i < p.length; i++) segs.push(L.polyline([ll[i - 1], ll[i]], { color: P.col(P.readingAt(walk.gpx, walk.log, p[i].s, offset)), weight, opacity, lineCap: 'round', interactive: false }).addTo(layer));
+  for (let i = 1; i < p.length; i++) { const r = P.readingAt(walk.gpx, walk.log, p[i].s, offset), nd = P.noData(r);
+    segs.push(L.polyline([ll[i - 1], ll[i]], { color: P.col(r), weight: nd ? Math.max(2, weight - 3) : weight, opacity, dashArray: nd ? '4 7' : null, lineCap: 'round', interactive: false }).addTo(layer)) }
   return { ll, segs };
 };
 
@@ -152,6 +181,7 @@ P.petRow = () => {
   draw(0); document.body.appendChild(row);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { let f = 0; setInterval(() => draw(++f), 520) }
 };
-if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', P.petRow); else P.petRow();
+const ready = () => { P.petRow(); P.legend() };
+if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 return P;
 })();

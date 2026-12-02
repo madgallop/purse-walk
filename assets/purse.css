@@ -49,8 +49,9 @@ h2{font:400 clamp(20px,2.6vw,28px)/1.1 "Modak",sans-serif;color:var(--purple);ma
 .ava svg{display:block;filter:drop-shadow(2px 3px 0 #ff2fa066)}
 .ava.st svg{animation:shake .12s linear infinite}
 @keyframes shake{0%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:10px}
-.ramp{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--lav),var(--purple),var(--deep));vertical-align:middle;margin:0 6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:10px;align-items:center}
+.legend .scheme{min-height:36px;font-size:13px;padding:0 12px;margin-left:auto}
+.ramp{display:inline-block;width:160px;height:10px;border-radius:5px;background:#ddd;vertical-align:middle;margin:0 6px}
 .empty{padding:22px;border:2.5px dashed var(--purple);border-radius:18px;color:var(--mute);background:var(--panel)}
 details{margin-top:28px;border-top:2px dashed var(--line);padding-top:12px}
 summary{cursor:pointer;font-family:"Modak",sans-serif;min-height:44px;display:flex;align-items:center;color:var(--purple)}

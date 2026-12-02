@@ -54,7 +54,7 @@ input[type=number]{width:92px;cursor:text}
       <button class="btn" id="oP" aria-label="Offset plus 5 seconds">+5</button> s</label>
   </div>
   <div class="fig strip"><svg id="chart" role="img" aria-label="Stress over time"></svg></div>
-  <div class="legend"><span>Calm<span class="ramp"></span>Stressed</span><span>Shaded bands = the purse said STRESSED</span><span>Click the strip to jump · space to play</span></div>
+  <div class="legend"><span>Calmer<span class="ramp"></span>More stressed</span><span>White = at your baseline · dashed = no reading</span><span>Shaded bands = the purse said STRESSED</span><span>Click the strip to jump · space to play</span></div>
 
   <details>
     <summary>How the sync works</summary>
@@ -95,7 +95,7 @@ function drawChart(){
   for(let i=0;i<=N;i++){const sec=i/N*gpx.dur;vals.push([sec,at(sec)])}
   const rs=vals.filter(v=>v[1]&&v[1].rise!=null).map(v=>v[1].rise);
   const lim=Math.max(8,...rs.map(Math.abs))*1.1,sy=v=>T+ih/2-v/lim*ih/2;
-  let bands='',st=null;vals.forEach(([sec,r],i)=>{const on=r&&r.st==1;if(on&&st==null)st=sec;if((!on||i==N)&&st!=null){bands+=`<rect x="${sx(st)}" y="${T}" width="${Math.max(1,sx(sec)-sx(st))}" height="${ih}" fill="#4b0fa8" opacity=".16"/>`;st=null}});
+  let bands='',st=null;vals.forEach(([sec,r],i)=>{const on=r&&r.st==1;if(on&&st==null)st=sec;if((!on||i==N)&&st!=null){bands+=`<rect x="${sx(st)}" y="${T}" width="${Math.max(1,sx(sec)-sx(st))}" height="${ih}" fill="${P.scheme.flag}" opacity=".16"/>`;st=null}});
   let d='',pen=false;vals.forEach(([sec,r])=>{if(r&&r.rise!=null){d+=(pen?'L':'M')+sx(sec).toFixed(1)+','+sy(r.rise).toFixed(1);pen=true}else pen=false});
   const ticks=W<520?'':[-lim*.7,0,lim*.7].map(v=>`<text x="${Lp-6}" y="${sy(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v>0?'+':''}${Math.round(v)}%</text>`).join('');
   const tl=[0,.25,.5,.75,1].map(k=>`<text x="${sx(k*gpx.dur)}" y="${H-5}" text-anchor="${k==0?'start':k==1?'end':'middle'}" font-size="11" fill="var(--mute)">${P.fmt(k*gpx.dur)}</text>`).join('');
