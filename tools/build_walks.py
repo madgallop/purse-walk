@@ -78,7 +78,7 @@ def read_csv(path):
     offset = tail[len(tail) // 2]
     for r in out:
         r["t"] = (r["sec"] + offset) if r["sec"] is not None else r["unix"]
-        r["off"] = (r["cond"] == 0) or (r["raw"] is not None and (r["raw"] < 30 or r["raw"] >= 500))
+        r["off"] = (r["cond"] == 0) or (r["raw"] is not None and (r["raw"] < 1 or r["raw"] >= 500))
     out = sorted([r for r in out if r["t"] is not None], key=lambda r: r["t"])
     return {"rows": out, "start": out[0]["t"], "end": out[-1]["t"]}
 
@@ -138,7 +138,11 @@ def main():
                 problems.append({"who": who, "file": grel, "problem": "no purse log overlaps this walk's times; route shown without stress"})
             entry = {"who": who, "name": g["name"], "gpx": grel, "csv": crel}
             entry.update(summarise(g, c))
-            day = entry["start"][:10]
+            try:  # name the walk by its New York date, not the UTC date
+                from zoneinfo import ZoneInfo
+                day = datetime.fromtimestamp(g["start"], ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+            except Exception:
+                day = entry["start"][:10]
             base = f"{who}/{day}-{slug(g['name'])}"
             entry["id"], n = base, 2
             while any(w["id"] == entry["id"] for w in walks):

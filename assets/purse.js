@@ -84,7 +84,7 @@ P.parseCSV = txt => {
     out.forEach(r => { if (Math.abs(r.ts - r.sec - off) > 5) fixedN++; r.ts = r.sec + off });
   }
   // fingers off the pads
-  out.forEach(r => { if (r.cond === 0 || (r.raw != null && (r.raw < 30 || r.raw >= 500))) { r.off = 1; r.rise = null; r.st = 0; offN++ } });
+  out.forEach(r => { if (r.cond === 0 || (r.raw != null && (r.raw < 1 || r.raw >= 500))) { r.off = 1; r.rise = null; r.st = 0; offN++ } });
   out.sort((a, b) => a.ts - b.ts);
   const withPet = out.find(r => r.an != null && r.an >= 0 && r.an <= 2);
   return { rows: out, abs: out[0].ab, fixedN, offN, pet: withPet ? withPet.an : 0 };

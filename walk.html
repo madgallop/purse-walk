@@ -59,7 +59,7 @@ input[type=number]{width:92px;cursor:text}
   <details>
     <summary>How the sync works</summary>
     <p>The logger (<code>main.py</code>) writes <code>unix_time</code> on every row, so a session file lines up with the Strava GPX by itself. The board only learns the real time once it's on the phone hotspot, so rows logged before that carry the time it was last switched off; the page ignores those and re-times every row from the <code>seconds</code> column, anchored on the later rows.</p>
-    <p>Readings with conductance 0, or a raw value pinned near 0 or above 500, count as fingers off the pads and are drawn grey. The animal is the one the purse picked at calibration (the <code>animal</code> column), drawn from the same pixel characters as the LCD; it switches to its scared pose whenever the purse logged STRESSED.</p>
+    <p>Readings with conductance 0, or a raw value of 0 or above 500, count as fingers off the pads and are drawn grey. The animal is the one the purse picked at calibration (the <code>animal</code> column), drawn from the same pixel characters as the LCD; it switches to its scared pose whenever the purse logged STRESSED.</p>
   </details>
 </div>
 <div class="drop" id="drop">Drop GPX + CSV ✦</div>
