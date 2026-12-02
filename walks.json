@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T15:56:52Z",
+ "generated": "2026-12-02T17:54:27Z",
  "walkers": {
   "amy": {
    "name": "Amy"
@@ -9,6 +9,26 @@
   }
  },
  "walks": [
+  {
+   "who": "madeleine",
+   "name": "Lunch Walk",
+   "gpx": "data/madeleine/madeleine_12_02_lunch.gpx",
+   "csv": "data/madeleine/madeleine_12_02_lunch.csv",
+   "start": "2026-12-02T17:37:13Z",
+   "duration_s": 865,
+   "distance_m": 1293,
+   "bbox": [
+    40.805975,
+    -73.960564,
+    40.809323,
+    -73.949773
+   ],
+   "readings": 867,
+   "stressed_pct": 21.1,
+   "avg_rise": -1.7,
+   "pet": 2,
+   "id": "madeleine/2026-12-02-lunch-walk"
+  },
   {
    "who": "madeleine",
    "name": "Evening Walk",
