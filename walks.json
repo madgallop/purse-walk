@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T01:39:58Z",
+ "generated": "2026-12-02T15:56:52Z",
  "walkers": {
   "amy": {
    "name": "Amy"
@@ -45,7 +45,7 @@
    ],
    "readings": 656,
    "stressed_pct": 5.9,
-   "avg_rise": -1.3,
+   "avg_rise": -0.9,
    "pet": 0,
    "id": "amy/2026-12-01-afternoon-walk"
   }
