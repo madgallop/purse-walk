@@ -5,9 +5,13 @@ LiquidCrystal lcd(7, 8, 9, 10, 11, 12); // RS, E, D4, D5, D6, D7
 
 // =====================================================================
 // HOW THE SENSOR WORKS
-// The Grove GSR measures skin RESISTANCE. Sweat lowers resistance, so:
-//   reading goes DOWN  -> more sweat -> more stressed
-//   reading goes UP    -> less sweat -> calmer
+// The Grove GSR sends a tiny current through your skin. Sweat carries it
+// more easily, so:
+//   raw reading goes DOWN -> more sweat -> higher CONDUCTANCE (sweat score)
+// The raw number (0-1023) is only a needle position: it depends on the
+// sensor's screw setting and isn't evenly spaced. So every decision below
+// (which animal, calm/stressed) uses CONDUCTANCE in microsiemens (uS),
+// compared as a % against your OWN recent normal. Same rule for everyone.
 // =====================================================================
 
 // ---------- Settings you can change ----------
@@ -17,10 +21,12 @@ const int GSR_PIN = A0;
 const unsigned long CALIBRATE_MS = 15000;
 const unsigned long CAL_READ_EVERY_MS = 3000;
 
-// Which animal you get, based on your calibration baseline
-const int TURTLE_ABOVE = 400;          // over 400 -> turtle (least stressed)
-const int GERBIL_BELOW = 300;          // under 300 -> gerbil (most stressed)
-                                       // 300 to 400 -> bunny
+// Which animal you get, from your resting sweat score at calibration (uS).
+// (Conductance doesn't shift when someone turns the sensor's screw,
+//  as long as GSR_CAL below is right.)
+const float GERBIL_ABOVE_US = 20.0;    // sweatier than 20 uS -> gerbil
+const float TURTLE_BELOW_US = 8.0;     // drier than 8 uS     -> turtle
+                                       // in between          -> bunny
 
 // Mood check: one reading per second, average of the last 3,
 // compared against a slowly moving baseline
@@ -28,8 +34,8 @@ const unsigned long READ_EVERY_MS = 1000;
 const int AVG_COUNT = 3;
 const float BASELINE_SECONDS = 60.0;   // how slowly the baseline follows you
                                        // (bigger = slower, ignores more drift)
-const float STRESS_DROP_PCT = 6.0;     // this % BELOW baseline = stressed
-const float CALM_RISE_PCT = 3.0;       // this % ABOVE baseline = calm
+const float STRESS_RISE_PCT = 10.0;    // sweat score 10% ABOVE your normal = stressed
+const float CALM_DROP_PCT = 5.0;       // sweat score 5% BELOW your normal  = calm
 // To leave a mood, the change has to fall back to half its threshold.
 // That stops the animal flickering between moods.
 
@@ -45,9 +51,11 @@ const int GERBIL_STRESSED_TICK_MS = 150;
 const float CALM_SLOWDOWN = 2.0;       // calm mode moves this many times slower
 
 // For converting readings to conductance (Grove GSR formula).
-// 512 is the default; if you adjusted the sensor's little screw, use the
-// reading you get with NO fingers on the pads instead.
-const float GSR_CAL = 512.0;
+// MUST equal the raw reading with NO fingers on the pads. Re-measure it
+// whenever anyone turns the sensor's little screw. It is saved with every
+// walk (gsr_cal column) so walks with different settings can be told apart.
+//   Dec 1, 2026 (old screw setting): 600     Dec 2, 2026 onwards: 544
+const float GSR_CAL = 544.0;
 // ---------------------------------------------
 
 enum Animal { BUNNY, TURTLE, GERBIL };
@@ -143,18 +151,18 @@ float readGSR() {
   return sum / 20.0;
 }
 
-int pickAnimal(float reading) {
-  if (reading > TURTLE_ABOVE) return TURTLE;
-  if (reading < GERBIL_BELOW) return GERBIL;
-  return BUNNY;
-}
-
-// Reading (0-1023) -> skin conductance in microsiemens.
+// Reading (0-1023) -> skin conductance in microsiemens (the "sweat score").
 // Grove: resistance = (1024 + 2*reading) * 10000 / (GSR_CAL - reading) ohms
 float toConductance(float reading) {
   if (reading >= GSR_CAL) return 0;     // fingers off the pads
   float ohms = (1024.0 + 2.0 * reading) * 10000.0 / (GSR_CAL - reading);
   return 1000000.0 / ohms;
+}
+
+int pickAnimal(float conductance) {
+  if (conductance > GERBIL_ABOVE_US) return GERBIL;
+  if (conductance < TURTLE_BELOW_US) return TURTLE;
+  return BUNNY;
 }
 
 const char* moodName(Mood m) {
@@ -163,8 +171,9 @@ const char* moodName(Mood m) {
   return "normal";
 }
 
-// One reading per second. Average of the last 3 vs the moving baseline:
-//   far enough below -> STRESSED, far enough above -> CALM
+// One reading per second. Average of the last 3, turned into a sweat score,
+// compared with your normal sweat score (the slowly moving baseline):
+//   10% or more above -> STRESSED, 5% or more below -> CALM
 void checkMood(unsigned long now) {
   if (now - lastReadAt < READ_EVERY_MS) return;
   lastReadAt = now;
@@ -180,31 +189,32 @@ void checkMood(unsigned long now) {
   float sum = 0;
   for (int i = 0; i < numRecent; i++) sum += recent[i];
   float avg = sum / numRecent;
-  float pct = (avg - baseline) / baseline * 100.0;  // negative = more sweat
+  // sweat score now vs your normal sweat score, in %
+  float gFast = toConductance(avg);
+  float gBase = toConductance(baseline);
+  float rise  = (gBase > 0) ? (gFast - gBase) / gBase * 100.0 : 0;
 
-  if (numRecent == AVG_COUNT) {
+  if (numRecent == AVG_COUNT && gBase > 0 && gFast > 0) {   // skip when fingers are off
     if (mood == NORMAL) {
-      if (pct <= -STRESS_DROP_PCT)  mood = STRESSED;
-      else if (pct >= CALM_RISE_PCT) mood = CALM;
-    } else if (mood == STRESSED && pct > -STRESS_DROP_PCT / 2) {
-      mood = NORMAL;
-    } else if (mood == CALM && pct < CALM_RISE_PCT / 2) {
+      if (rise >= STRESS_RISE_PCT)     mood = STRESSED;
+      else if (rise <= -CALM_DROP_PCT) mood = CALM;
+    } else if (mood == STRESSED && rise < STRESS_RISE_PCT / 2) {
+      mood = NORMAL;                   // back to normal below +5%
+    } else if (mood == CALM && rise > -CALM_DROP_PCT / 2) {
       mood = NORMAL;
     }
   }
   stressed = (mood == STRESSED);
 
-  Serial.print("Reading: ");   Serial.print(r);
-  Serial.print("  Avg3: ");    Serial.print(avg);
-  Serial.print("  Baseline: ");Serial.print(baseline);
-  Serial.print("  Change: ");  Serial.print(pct, 1);
-  Serial.print("%  -> ");      Serial.println(moodName(mood));
+  // App Lab console (on the UNO Q, Serial goes to pins 0/1, Monitor goes to App Lab)
+  Monitor.print("Raw: ");          Monitor.print(String(r, 1));
+  Monitor.print("  Sweat: ");      Monitor.print(String(gFast, 2));
+  Monitor.print(" uS  Normal: ");  Monitor.print(String(gBase, 2));
+  Monitor.print(" uS  Change: ");  Monitor.print(String(rise, 1));
+  Monitor.print("%  -> ");         Monitor.println(moodName(mood));
 
   // send this reading to the Python logger (saved to a CSV on the board).
   // Numbers are sent as whole numbers; the logger divides them back.
-  float gFast = toConductance(avg);
-  float gBase = toConductance(baseline);
-  float rise  = (gBase > 0) ? (gFast - gBase) / gBase * 100.0 : 0;
   Bridge.notify("record",
                 (long)(now - animalStartMs),   // ms since animal appeared
                 (long)(r * 10),                // raw reading x10
@@ -212,7 +222,8 @@ void checkMood(unsigned long now) {
                 (long)(gBase * 100),           // baseline conductance x100
                 (long)(rise * 10),             // rise % x10
                 (int)stressed,                 // 1 = stressed
-                (int)animal);                  // 0 bunny, 1 turtle, 2 gerbil
+                (int)animal,                   // 0 bunny, 1 turtle, 2 gerbil
+                (long)GSR_CAL);                // sensor setting for this walk
 }
 
 // ---------- Drawing helpers ----------
@@ -424,59 +435,115 @@ void drawTitle(bool on) {
   }
 }
 
+// ---------- Startup messages ----------
+// Print two lines, padded to the full 16 characters so old text is wiped
+void showMsg(const char* top, const char* bottom) {
+  char line[17];
+  snprintf(line, sizeof(line), "%-16s", top);
+  lcd.setCursor(0, 0); lcd.print(line);
+  snprintf(line, sizeof(line), "%-16s", bottom);
+  lcd.setCursor(0, 1); lcd.print(line);
+}
+
+// Bottom line with dots that fill in: "starting up." -> ".." -> "..."
+void dotsMsg(const char* top, const char* bottom, int rounds) {
+  char line[17];
+  for (int i = 0; i < rounds * 4; i++) {
+    int dots = i % 4;
+    snprintf(line, sizeof(line), "%s%.*s", bottom, dots, "...");
+    showMsg(top, line);
+    delay(350);
+  }
+}
+
 // ---------- Setup and loop ----------
 void setup() {
-  Serial.begin(115200);
-  Bridge.begin();                      // connect to the Python logger
   lcd.begin(16, 2);
 
-  lcd.setCursor(0, 0);
-  lcd.print("Fingers on pads ");
-  lcd.setCursor(0, 1);
-  lcd.print("Calibrating...  ");
-  delay(3000);                         // let your skin settle
+  // 1. the tall PURSE logo
+  loadTitleChars();
+  drawTitle(true);
+  delay(1800);
+  lcd.noCursor();
+  lcd.clear();
 
-  // 15 seconds of calibration: one reading every 3 seconds, countdown on screen
-  Serial.println("Calibrating...");
+  // 2. starting up, with dots
+  dotsMsg("PURSE is", "starting up", 2);
+
+  // 3. the long wait: Bridge.begin() waits for the Linux side + Python logger.
+  //    The screen can't change during this wait, so the dots stay full.
+  showMsg("PURSE is", "starting up...");
+  Bridge.begin();
+  Monitor.begin();                     // App Lab console
+  Monitor.println("PURSE is starting up");
+
+  showMsg("PURSE is ready!", "~*~*~*~*~*~*~*~*");
+  delay(1500);
+
   const int calCount = CALIBRATE_MS / CAL_READ_EVERY_MS;   // 5 readings
-  float sum = 0;
-  int lastSecs = -1;
-  unsigned long calStart = millis();
-
-  for (int i = 1; i <= calCount; i++) {
-    unsigned long readTime = calStart + i * CAL_READ_EVERY_MS;
-    while ((long)(millis() - readTime) < 0) {             // wait, updating countdown
-      int secsLeft = (CALIBRATE_MS - (millis() - calStart) + 999) / 1000;
-      if (secsLeft != lastSecs) {
-        lastSecs = secsLeft;
-        lcd.setCursor(0, 1);
-        lcd.print("Calibrating ");
-        lcd.print(secsLeft);
-        lcd.print("s  ");
-      }
-      delay(20);
+  float gCal = 0;
+  while (true) {                       // repeat until skin is actually on the pads
+    // 3-second countdown so your skin can settle on the pads
+    for (int s = 3; s >= 1; s--) {
+      char line[17];
+      snprintf(line, sizeof(line), "Starting in %d", s);
+      showMsg("Fingers on pads", line);
+      delay(1000);
     }
-    float r = readGSR();
-    sum += r;
-    Serial.print("  Calibration reading ");
-    Serial.print(i);
-    Serial.print(": ");
-    Serial.println(r);
+
+    // 15 seconds of calibration: one reading every 3 seconds, countdown on screen
+    Monitor.println("Calibrating...");
+    float sum = 0;
+    int lastSecs = -1;
+    unsigned long calStart = millis();
+
+    for (int i = 1; i <= calCount; i++) {
+      unsigned long readTime = calStart + i * CAL_READ_EVERY_MS;
+      while ((long)(millis() - readTime) < 0) {           // wait, updating countdown
+        int secsLeft = (CALIBRATE_MS - (millis() - calStart) + 999) / 1000;
+        if (secsLeft != lastSecs) {
+          lastSecs = secsLeft;
+          lcd.setCursor(0, 1);
+          lcd.print("Calibrating ");
+          lcd.print(secsLeft);
+          lcd.print("s  ");
+        }
+        delay(20);
+      }
+      float r = readGSR();
+      sum += r;
+      Monitor.print("  Calibration reading ");
+      Monitor.print(i);
+      Monitor.print(": ");
+      Monitor.println(String(r, 1));
+    }
+    calBaseline = sum / calCount;
+    gCal = toConductance(calBaseline);
+    if (gCal > 0.5) break;             // skin detected
+
+    Monitor.println("No skin detected - fingers off the pads? Trying again.");
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("No skin felt :( ");
+    lcd.setCursor(0, 1);
+    lcd.print("Try again...    ");
+    delay(2500);
   }
-  calBaseline = sum / calCount;
   baseline = calBaseline;              // moving baseline starts here
 
-  // choose the animal once, based on the calibration baseline
-  int chosen = pickAnimal(calBaseline);
-  Serial.print("Baseline: ");
-  Serial.println(calBaseline);
-  Serial.print("Animal: ");
-  Serial.println(chosen == TURTLE ? "turtle" : chosen == GERBIL ? "gerbil" : "bunny");
+  // choose the animal once, from your resting sweat score
+  int chosen = pickAnimal(gCal);
+  Monitor.print("Baseline raw: ");    Monitor.print(String(calBaseline, 1));
+  Monitor.print("  sweat score: ");   Monitor.print(String(gCal, 1));
+  Monitor.print(" uS  GSR_CAL: ");    Monitor.println(String(GSR_CAL, 0));
+  Monitor.print("Animal: ");
+  Monitor.println(chosen == TURTLE ? "turtle" : chosen == GERBIL ? "gerbil" : "bunny");
 
   lcd.clear();
   lcd.setCursor(0, 0);
-  lcd.print("Reading: ");
-  lcd.print((int)calBaseline);
+  lcd.print("Sweat: ");
+  lcd.print(gCal, 1);
+  lcd.print(" uS  ");
   lcd.setCursor(0, 1);
   if (chosen == TURTLE)      lcd.print("You're a turtle!");
   else if (chosen == GERBIL) lcd.print("You're a gerbil!");

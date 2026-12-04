@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T17:54:27Z",
+ "generated": "2026-12-04T18:41:38Z",
  "walkers": {
   "amy": {
    "name": "Amy"
@@ -24,9 +24,10 @@
     -73.949773
    ],
    "readings": 867,
-   "stressed_pct": 21.1,
+   "stressed_pct": 8.0,
    "avg_rise": -1.7,
    "pet": 2,
+   "gsr_cal": 544.0,
    "id": "madeleine/2026-12-02-lunch-walk"
   },
   {
@@ -44,9 +45,10 @@
     -73.961019
    ],
    "readings": 698,
-   "stressed_pct": 55.2,
+   "stressed_pct": 8.6,
    "avg_rise": 1.1,
    "pet": 2,
+   "gsr_cal": null,
    "id": "madeleine/2026-12-01-evening-walk"
   },
   {
@@ -64,9 +66,10 @@
     -73.960984
    ],
    "readings": 656,
-   "stressed_pct": 5.9,
+   "stressed_pct": 6.1,
    "avg_rise": -0.9,
    "pet": 0,
+   "gsr_cal": 600.0,
    "id": "amy/2026-12-01-afternoon-walk"
   }
  ],

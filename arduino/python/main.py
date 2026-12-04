@@ -16,6 +16,8 @@
 #   rise_pct       how far conductance is above baseline, in percent
 #   stressed       1 if the animal was in its "stressed" behavior, else 0
 #   animal         0 = bunny, 1 = turtle, 2 = gerbil
+#   gsr_cal        the sensor setting (GSR_CAL in the sketch) used for this walk
+#   stressed       uses the sweat-score rule: 10%+ above your normal (sketch v2)
 #
 # CLOCK FIX: the board has no battery clock. Right after power-up it shows the
 # time it was last switched off, until Wi-Fi gives it the real time (this can
@@ -46,7 +48,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 HEADER = ["unix_time", "clock_time", "seconds", "raw", "conductance",
-          "baseline", "rise_pct", "stressed", "animal"]
+          "baseline", "rise_pct", "stressed", "animal", "gsr_cal"]
 INDEX_HEADER = ["session", "file", "board_clock_at_start", "note"]
 
 # If the board's clock says it is earlier than this, it never got the real
@@ -62,7 +64,7 @@ _writer = None
 _path = None
 _last_ms = None
 _last_now = None
-_buf = []            # rows of this session: [t_ms, raw, g_fast, g_base, rise, stressed, animal, unix_or_None]
+_buf = []            # rows of this session: [t_ms, raw, g_fast, g_base, rise, stressed, animal, unix_or_None, gsr_cal]
 _session_no = 0
 
 
@@ -75,7 +77,7 @@ def _local_text(ts):
 
 
 def _row(e):
-    t_ms, raw, g_fast, g_base, rise, stressed, animal, unix = e
+    t_ms, raw, g_fast, g_base, rise, stressed, animal, unix, gsr_cal = e
     return [
         round(unix, 1) if unix is not None else "",
         _local_text(unix) if unix is not None else "",
@@ -86,6 +88,7 @@ def _row(e):
         round(rise / 10.0, 1),
         stressed,
         animal,
+        gsr_cal if gsr_cal is not None else "",
     ]
 
 
@@ -155,7 +158,7 @@ def _rewrite_file():
 
 
 def record(t_ms: int, raw: int, g_fast: int, g_base: int, rise: int,
-           stressed: int, animal: int):
+           stressed: int, animal: int, gsr_cal: int = None):
     """Called by the sketch once per second."""
     global _last_ms, _last_now
     try:
@@ -171,7 +174,7 @@ def record(t_ms: int, raw: int, g_fast: int, g_base: int, rise: int,
                 jumped = True
 
         unix = now if _clock_ok(now) else None
-        _buf.append([t_ms, raw, g_fast, g_base, rise, stressed, animal, unix])
+        _buf.append([t_ms, raw, g_fast, g_base, rise, stressed, animal, unix, gsr_cal])
 
         if jumped and unix is not None:
             # Re-time every earlier row of this session from this reliable moment.

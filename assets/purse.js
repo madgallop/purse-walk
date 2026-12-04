@@ -17,6 +17,7 @@ P.SCHEMES = {
   lime:  { name: 'Neon lime ↔ purple', calm: ['#38a80c', '#9cf72e'], stress: ['#b77aff', '#6d1fe8'], flag: '#4b0fa8' }
 };
 P.MID = '#ffffff';
+P.STRESS_RISE = 10;   // % above your own normal sweat score that counts as "stressed" (same in the sketch)
 P.NODATA = '#9a8fa6';   // fingers off / no reading: drawn as a thin dashed line
 let schemeKey = 'lime'; try { schemeKey = localStorage.getItem('purse-scheme') || 'lime' } catch (e) {}
 if (!P.SCHEMES[schemeKey]) schemeKey = 'lime';
@@ -88,14 +89,14 @@ P.parseCSV = txt => {
   const H = head.map(h => h.toLowerCase());
   const f = (re, no) => H.findIndex(h => re.test(h) && !(no && no.test(h)));
   let iA = f(/unix|epoch|iso|wall|date/), iT = iA >= 0 ? iA : f(/ms|time|elapsed|^t$|sec/); if (iT < 0) iT = 0;
-  const iS = f(/stress/), iR = f(/rise|change|pct|%/), iC = f(/cond|gfast|siemens|^g$/, /base/), iB = f(/base/), iW = f(/raw|reading/), iN = f(/animal/);
-  const iSec = H.findIndex(h => /^seconds?$|^elapsed/.test(h));
+  const iS = f(/stress/), iR = f(/rise|change|pct|%/), iC = f(/^conductance$|^cond$|gfast|siemens|^g$/), iB = f(/base/), iW = f(/raw|reading/), iN = f(/animal/);
+  const iSec = H.findIndex(h => /^seconds?$|^elapsed/.test(h)), iCal = H.indexOf('gsr_cal');
   const num = (r, i) => i < 0 ? null : (v => isNaN(v) ? null : v)(parseFloat(r[i]));
   const isMs = /ms|milli/.test(H[iT]);
   let out = data.map(r => {
     const c = r[iT]; let n = +c, ab = false, ts;
     if (isNaN(n)) { ts = Date.parse(c) / 1000; ab = true } else if (n > 1e12) { ts = n / 1000; ab = true } else if (n > 1e9) { ts = n; ab = true } else ts = isMs ? n / 1000 : n;
-    return { ts, ab, sec: num(r, iSec), raw: num(r, iW), cond: num(r, iC), base: num(r, iB), rise: num(r, iR), st: num(r, iS), an: num(r, iN) }
+    return { ts, ab, sec: num(r, iSec), raw: num(r, iW), cond: num(r, iC), base: num(r, iB), rise: num(r, iR), st: num(r, iS), an: num(r, iN), cal: num(r, iCal) }
   }).filter(r => !isNaN(r.ts));
   if (!out.length) throw Error('Could not read any times from the CSV.');
   if (!isMs && !out[0].ab && out.length > 2) { const step = (out.at(-1).ts - out[0].ts) / (out.length - 1); if (step > 100) out.forEach(r => r.ts /= 1000) }
@@ -114,8 +115,15 @@ P.parseCSV = txt => {
   // fingers off the pads
   out.forEach(r => { if (r.cond === 0 || (r.raw != null && (r.raw < 1 || r.raw >= 500))) { r.off = 1; r.rise = null; r.st = 0; offN++ } });
   out.sort((a, b) => a.ts - b.ts);
+  // "stressed" = the same rule for everyone, on the sweat score (conductance):
+  // 10%+ above your own normal; back to normal once below +5%. The purse's own
+  // flag is kept as r.purse (older walks used a raw-needle rule that was unfair).
+  let on = 0;
+  out.forEach(r => { r.purse = r.st; if (r.off || r.rise == null) { r.st = 0; return }
+    if (!on && r.rise >= P.STRESS_RISE) on = 1; else if (on && r.rise < P.STRESS_RISE / 2) on = 0; r.st = on });
+  const withCal = out.find(r => r.cal);
   const withPet = out.find(r => r.an != null && r.an >= 0 && r.an <= 2);
-  return { rows: out, abs: out[0].ab, fixedN, offN, pet: withPet ? withPet.an : 0 };
+  return { rows: out, abs: out[0].ab, fixedN, offN, pet: withPet ? withPet.an : 0, cal: withCal ? withCal.cal : null };
 };
 // sensor reading nearest GPX second s (null if none within 5 s)
 P.readingAt = (gpx, log, s, offset = 0) => {

@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WALKS = ROOT / "data"
 MIN_OVERLAP_S = 60          # a GPX and CSV must share at least this much time
 MATCH_WINDOW_S = 5          # a reading counts for a GPS point within this many seconds
+STRESS_RISE = 10.0          # "stressed" = sweat score 10%+ above your own normal (same as the site and sketch)
 
 
 def haversine(a, b):
@@ -70,7 +71,8 @@ def read_csv(path):
         num = lambda k: float(r[k]) if r.get(k) not in (None, "") else None
         out.append({"unix": unix, "sec": sec, "raw": num("raw"), "cond": num("conductance"),
                     "rise": num("rise_pct"), "st": int(float(r.get("stressed") or 0)),
-                    "animal": int(float(r["animal"])) if r.get("animal") not in (None, "") else None})
+                    "animal": int(float(r["animal"])) if r.get("animal") not in (None, "") else None,
+                    "cal": float(r["gsr_cal"]) if r.get("gsr_cal") not in (None, "") else None})
     timed = [r for r in out if r["unix"] is not None and r["sec"] is not None]
     if not timed:
         return None
@@ -80,6 +82,13 @@ def read_csv(path):
         r["t"] = (r["sec"] + offset) if r["sec"] is not None else r["unix"]
         r["off"] = (r["cond"] == 0) or (r["raw"] is not None and (r["raw"] < 1 or r["raw"] >= 500))
     out = sorted([r for r in out if r["t"] is not None], key=lambda r: r["t"])
+    on = 0   # same stressed rule as the website: enter at +10%, leave below +5%
+    for r in out:
+        if r["off"] or r["rise"] is None:
+            r["st"] = 0; continue
+        if not on and r["rise"] >= STRESS_RISE: on = 1
+        elif on and r["rise"] < STRESS_RISE / 2: on = 0
+        r["st"] = on
     return {"rows": out, "start": out[0]["t"], "end": out[-1]["t"]}
 
 
@@ -95,7 +104,7 @@ def summarise(gpx, log):
          "duration_s": round(gpx["end"] - gpx["start"]),
          "distance_m": round(dist),
          "bbox": [round(min(lats), 6), round(min(lons), 6), round(max(lats), 6), round(max(lons), 6)],
-         "readings": 0, "stressed_pct": None, "avg_rise": None, "pet": None}
+         "readings": 0, "stressed_pct": None, "avg_rise": None, "pet": None, "gsr_cal": None}
     if log:
         inside = [r for r in log["rows"] if gpx["start"] - MATCH_WINDOW_S <= r["t"] <= gpx["end"] + MATCH_WINDOW_S]
         good = [r for r in inside if not r["off"] and r["rise"] is not None]
@@ -105,6 +114,8 @@ def summarise(gpx, log):
             s["avg_rise"] = round(statistics.mean(r["rise"] for r in good), 1)
         pets = [r["animal"] for r in log["rows"] if r["animal"] in (0, 1, 2)]
         s["pet"] = statistics.mode(pets) if pets else None
+        cals = [r["cal"] for r in log["rows"] if r["cal"]]
+        s["gsr_cal"] = statistics.mode(cals) if cals else None
     return s
 
 
