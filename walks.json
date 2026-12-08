@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T19:58:32Z",
+ "generated": "2026-12-08T14:39:14Z",
  "walkers": {
   "amy": {
    "name": "Amy"
@@ -9,6 +9,174 @@
   }
  },
  "walks": [
+  {
+   "who": "madeleine",
+   "name": "Sunset walk",
+   "gpx": "data/madeleine/madeleine_12_07_evening.gpx",
+   "csv": "data/madeleine/madeleine_12_07_evening.csv",
+   "start": "2026-12-07T21:20:54Z",
+   "duration_s": 1965,
+   "distance_m": 2705,
+   "bbox": [
+    40.802244,
+    -73.956758,
+    40.812986,
+    -73.945836
+   ],
+   "readings": 1975,
+   "stressed_pct": 3.3,
+   "avg_rise": -0.0,
+   "pet": 2,
+   "gsr_cal": 544.0,
+   "id": "madeleine/2026-12-07-sunset-walk"
+  },
+  {
+   "who": "amy",
+   "name": "Lunch Walk",
+   "gpx": "data/amy/amy_12_06_walk_4.gpx",
+   "csv": "data/amy/amy_12_06_walk_4.csv",
+   "start": "2026-12-06T17:31:00Z",
+   "duration_s": 1162,
+   "distance_m": 1889,
+   "bbox": [
+    40.792832,
+    -73.971053,
+    40.801793,
+    -73.96115
+   ],
+   "readings": 1135,
+   "stressed_pct": 17.3,
+   "avg_rise": -0.2,
+   "pet": 0,
+   "gsr_cal": 544.0,
+   "id": "amy/2026-12-06-lunch-walk-2"
+  },
+  {
+   "who": "amy",
+   "name": "Lunch Walk",
+   "gpx": "data/amy/amy_12_06_walk_3.gpx",
+   "csv": "data/amy/amy_12_06_walk_3.csv",
+   "start": "2026-12-06T16:01:23Z",
+   "duration_s": 4172,
+   "distance_m": 6011,
+   "bbox": [
+    40.781977,
+    -73.975653,
+    40.794195,
+    -73.957427
+   ],
+   "readings": 4173,
+   "stressed_pct": 15.5,
+   "avg_rise": 1.1,
+   "pet": 0,
+   "gsr_cal": 544.0,
+   "id": "amy/2026-12-06-lunch-walk"
+  },
+  {
+   "who": "amy",
+   "name": "Morning Walk",
+   "gpx": "data/amy/amy_12_06_walk_2.gpx",
+   "csv": "data/amy/amy_12_06_walk_2.csv",
+   "start": "2026-12-06T15:11:58Z",
+   "duration_s": 420,
+   "distance_m": 795,
+   "bbox": [
+    40.789304,
+    -73.975459,
+    40.793425,
+    -73.972475
+   ],
+   "readings": 425,
+   "stressed_pct": 15.3,
+   "avg_rise": 0.0,
+   "pet": 0,
+   "gsr_cal": 544.0,
+   "id": "amy/2026-12-06-morning-walk-2"
+  },
+  {
+   "who": "amy",
+   "name": "Morning Walk",
+   "gpx": "data/amy/amy_12_06_walk_1.gpx",
+   "csv": "data/amy/amy_12_06_walk_1.csv",
+   "start": "2026-12-06T14:39:55Z",
+   "duration_s": 1100,
+   "distance_m": 2275,
+   "bbox": [
+    40.79298,
+    -73.971863,
+    40.802764,
+    -73.961785
+   ],
+   "readings": 1102,
+   "stressed_pct": 13.3,
+   "avg_rise": -1.9,
+   "pet": 2,
+   "gsr_cal": 544.0,
+   "id": "amy/2026-12-06-morning-walk"
+  },
+  {
+   "who": "amy",
+   "name": "Morning Walk",
+   "gpx": "data/amy/amy_12_05_morning_midtown.gpx",
+   "csv": "data/amy/amy_12_05_morning_midtown.csv",
+   "start": "2026-12-05T15:20:10Z",
+   "duration_s": 1298,
+   "distance_m": 2361,
+   "bbox": [
+    40.75623,
+    -73.989997,
+    40.764265,
+    -73.977677
+   ],
+   "readings": 1302,
+   "stressed_pct": 7.5,
+   "avg_rise": 1.1,
+   "pet": 0,
+   "gsr_cal": 544.0,
+   "id": "amy/2026-12-05-morning-walk"
+  },
+  {
+   "who": "amy",
+   "name": "Afternoon Walk",
+   "gpx": "data/amy/amy_12_04_evening_central_park.gpx",
+   "csv": "data/amy/amy_12_04_evening_central_park.csv",
+   "start": "2026-12-04T21:13:58Z",
+   "duration_s": 3765,
+   "distance_m": 5379,
+   "bbox": [
+    40.78867,
+    -73.968228,
+    40.802562,
+    -73.956966
+   ],
+   "readings": 3761,
+   "stressed_pct": 3.5,
+   "avg_rise": 0.0,
+   "pet": 0,
+   "gsr_cal": 544.0,
+   "id": "amy/2026-12-04-afternoon-walk-2"
+  },
+  {
+   "who": "amy",
+   "name": "Afternoon Walk",
+   "gpx": "data/amy/amy_12_04_errands.gpx",
+   "csv": "data/amy/amy_12_04_errands.csv.csv",
+   "start": "2026-12-04T20:22:02Z",
+   "duration_s": 1526,
+   "distance_m": 2355,
+   "bbox": [
+    40.801988,
+    -73.967451,
+    40.808045,
+    -73.961562
+   ],
+   "readings": 1509,
+   "stressed_pct": 14.4,
+   "avg_rise": 1.1,
+   "pet": 0,
+   "gsr_cal": 544.0,
+   "id": "amy/2026-12-04-afternoon-walk"
+  },
   {
    "who": "madeleine",
    "name": "Afternoon walk",
@@ -73,5 +241,11 @@
    "id": "amy/2026-12-01-afternoon-walk"
   }
  ],
- "problems": []
+ "problems": [
+  {
+   "who": "amy",
+   "file": "data/amy/amy_12_07_afternoon.csv",
+   "problem": "no GPX overlaps this log's times"
+  }
+ ]
 }
