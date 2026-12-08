@@ -8,8 +8,8 @@ A purse with a Grove GSR (skin conductance) sensor and an Arduino UNO Q. While y
 
 | Page | What it shows |
 | --- | --- |
-| `index.html` | Home: the **collective map** (everyone's walks as 30 m pixels; hover a pixel to see who walked there), then a card per person and per friend |
-| `walker.html?who=madeleine` | One person's stress map, with three views: **Each walk**, **All routes** overlaid, **Pixels** (average stress per 30 × 30 m square). Only that person's walks. |
+| `index.html` | Home: the **collective map** (everyone's walks as a heatmap of 30 m squares; hover a square to see who walked there), then a card per person and per friend |
+| `walker.html?who=madeleine` | One person's stress map, with three views: **Each walk**, **All routes** overlaid, **Heatmap** (average stress per 30 × 30 m square). Only that person's walks. |
 | `walk.html?id=…` | Replay of one walk: the pet walks the route while the line fills in by stress. **✎ Edit notes** renames the walk, adds observations, and pins moments that pop up when the pet reaches them |
 
 ## How stress is measured
@@ -44,7 +44,7 @@ File names don't matter: pairing is by time. A GPX with no matching log still sh
 
 Walks are numbered per person (Walk №01, №02, …) unless someone gives them a name. On a walk's replay page, **✎ Edit notes** lets you rename it, write observations (shown when someone hovers the ✦ note), and **pin moments** at points of the walk; each moment pops up on the map when the pet walks past it.
 
-Notes live in `data/notes.json`. **Save to site** writes that file through GitHub, using a fine-grained personal access token with **Contents: Read and write** on this repo only (the editor explains how to make one). The token stays in that browser. Without a token, **Download notes.json** and upload it into `data/` by hand.
+Notes live in `data/notes.json`. **Save to site** writes that file through GitHub, using a GitHub key: for the repo owner, a fine-grained token with **Contents: Read and write** on this repo only; for a collaborator (Amy), a classic token with only the `public_repo` box ticked, because fine-grained tokens can't reach someone else's repo. The editor explains both. The token stays in that browser. Without a token, **Download notes.json** and upload it into `data/` by hand.
 
 ## One-time GitHub setup
 

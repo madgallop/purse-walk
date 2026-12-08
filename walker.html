@@ -2,8 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Walks · PURSE</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Modak&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/purse.css">
 <style>
 .head{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
@@ -34,7 +33,7 @@
     <div class="seg" role="group" aria-label="Map view">
       <button type="button" data-mode="one" aria-pressed="false">Each walk</button>
       <button type="button" data-mode="all" aria-pressed="true">All routes</button>
-      <button type="button" data-mode="heat" aria-pressed="false">Pixels</button>
+      <button type="button" data-mode="heat" aria-pressed="false">Heatmap</button>
     </div>
     <p id="modeNote"></p>
   </div>
@@ -43,7 +42,7 @@
     <div class="map" id="map" role="img" aria-label="Map of walks coloured by stress"></div>
     <div class="list" id="list" aria-label="Walks"></div>
   </div>
-  <div class="legend"><span>Calmer<span class="ramp"></span>More stressed</span><span>White = at your baseline</span><span id="legendNote">Each line is one walk, coloured by stress second by second</span></div>
+  <div class="legend"><span>Calmer<span class="ramp"></span>More stressed</span><span>Green = calmer than your normal · purple = sweatier</span><span id="legendNote">Each line is one walk, coloured by stress second by second</span></div>
   <details>
     <summary>How to add a walk</summary>
     <ol>
@@ -63,8 +62,8 @@
 const P=PURSE,$=id=>document.getElementById(id);
 let walks=[],mode='all',sel=null,map=null,layer=null;
 const CELL=30; // metres per hotspot square
-const NOTES={one:'One walk at a time. Pick a walk from the list.',all:'Every walk on top of each other. Coloured by how far you were above or below your own baseline.',heat:`The city as ${CELL} m pixels: each square is ${CELL} m across on the ground, coloured by average stress there. Paler squares have fewer readings. Hover a pixel for details.`};
-const LEG={one:'The line is coloured by stress second by second',all:'Each line is one walk, coloured by stress second by second',heat:`Each pixel = ${CELL} × ${CELL} m · colour = average stress there · deep purple = stressed most of the time`};
+const NOTES={one:'One walk at a time. Pick a walk from the list.',all:'Every walk on top of each other. Coloured by how far you were above or below your own baseline.',heat:`A heatmap of the city in ${CELL} m squares, each coloured by average stress there. Paler squares have fewer readings. Hover a square for details.`};
+const LEG={one:'The line is coloured by stress second by second',all:'Each line is one walk, coloured by stress second by second',heat:`Each square = ${CELL} × ${CELL} m · colour = average stress there · deep purple = stressed most of the time`};
 const pctTag=w=>w.stressed_pct==null?'<span class="tag" style="background:#b9a6c9">no stress data</span>':`<span class="tag" style="background:${w.stressed_pct>=15?'#4b0fa8':w.stressed_pct>=5?'#8b3dff':'#b48cff'}">${w.stressed_pct}% stressed</span>`;
 
 function render(){
@@ -84,7 +83,7 @@ function render(){
   }else if(mode=='all'){
     ok.forEach(w=>grow(P.drawRoute(layer,w,{weight:4,opacity:.85}).ll));
   }else{
-    // 30 m pixels: average stress per square, across this person's walks only
+    // heatmap: average stress per square, across this person's walks only
     const g=P.gridOf(ok,CELL),cells=g.cells;ok.forEach(w=>grow(w.gpx.pts.map(q=>[q.lat,q.lon])));
     const byId=Object.fromEntries(ok.map(w=>[w.entry.id,w.entry]));
     P.drawGrid(layer,g,{tip:(c,avg,frac)=>{const ids=[...c.who.values()].flatMap(x=>[...x]);

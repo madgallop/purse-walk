@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PURSE · stress maps of the city</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Modak&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="assets/purse.css">
 <style>
@@ -91,19 +90,19 @@
 
 <main class="band" id="collective">
   <h2>The collective map</h2>
-  <p class="cintro">Everyone's walks on one map, cut into pixels 30 m across. Each person is compared with their own normal, so a green pixel means whoever walked there was calmer than usual. Hover a pixel to see who walked there. Together the pixels point to the least stressful ways across the city.</p>
+  <p class="cintro">Everyone's walks on one heatmap, in squares 30 m across. Each person is compared with their own normal, so a green square means whoever walked there was calmer than usual. Hover a square to see who walked there. Together the squares point to the least stressful ways across the city.</p>
   <div class="cmap-bar">
     <div class="seg" role="group" aria-label="Collective map view">
-      <button type="button" data-cmode="grid" aria-pressed="true">Pixels</button>
+      <button type="button" data-cmode="grid" aria-pressed="true">Heatmap</button>
       <button type="button" data-cmode="calm" aria-pressed="false">Calm streets</button>
       <button type="button" data-cmode="routes" aria-pressed="false">Routes</button>
     </div>
     <div class="chips" id="chips" role="group" aria-label="Whose walks to include"></div>
   </div>
   <p class="status" id="cstatus">Loading everyone's walks…</p>
-  <div class="map big" id="cmap" data-win="collective_map.exe" role="img" aria-label="Map of everyone's walks as 30 metre pixels coloured by stress"></div>
+  <div class="map big" id="cmap" data-win="collective_map.exe" role="img" aria-label="Map of everyone's walks as a heatmap of 30 metre squares coloured by stress"></div>
   <div class="cstats" id="cstats"></div>
-  <div class="legend"><span>Calmer than usual<span class="ramp"></span>Stressier than usual</span><span id="cnote">Each pixel is 30 × 30 m · deep purple = stressed most of the time there</span></div>
+  <div class="legend"><span>Calmer than usual<span class="ramp"></span>Stressier than usual</span><span id="cnote">Each square is 30 × 30 m · deep purple = stressed most of the time there</span></div>
 </main>
 
 <section class="band">
@@ -138,7 +137,7 @@ const P=PURSE,$=id=>document.getElementById(id);
 const pix=(id,pose,px,fill)=>P.petSVG(id,pose,px).html.replace(/<svg[^>]*>|<\/svg>/g,'').replace(/<rect x="1.5"[^>]*\/>/,'').replace(/<g fill="[^"]*">/,`<g fill="${fill}">`);
 $('lcdpet').innerHTML=pix(0,'a',3,'#cfe0ff');
 $('etch').innerHTML=`<g transform="translate(64 330)">${pix(1,'a',3,'#c9b3f3')}</g><g transform="translate(126 330)">${pix(0,'a',3,'#c9b3f3')}</g><g transform="translate(170 330)">${pix(2,'a',3,'#c9b3f3')}</g>`;
-// ---- the collective map: everyone's walks as 30 m pixels ----
+// ---- the collective map: everyone's walks as a 30 m heatmap ----
 async function collective(idx){
   const st=$('cstatus');
   if(typeof L=='undefined'){st.textContent='The map library did not load. Check your internet connection.';return}
@@ -153,8 +152,8 @@ async function collective(idx){
     .map(([k,v])=>`<button type="button" class="chip" data-who="${P.esc(k)}" aria-pressed="true">${P.esc(v.name)} <small>${cnt(k)}</small></button>`).join('');
   $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.who;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));draw()});
   document.querySelectorAll('[data-cmode]').forEach(b=>b.onclick=()=>{mode=b.dataset.cmode;document.querySelectorAll('[data-cmode]').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()});
-  const NOTE={grid:'Each pixel is 30 × 30 m · deep purple = stressed most of the time there',
-    calm:'Green pixels: calmer than usual for whoever walked there, and almost never stressed. White pixels: everything else.',
+  const NOTE={grid:'Each square is 30 × 30 m · deep purple = stressed most of the time there',
+    calm:'Green squares: calmer than usual for whoever walked there, and almost never stressed. Pale lilac squares: everything else.',
     routes:'Every walk as a line, coloured by stress second by second · hover a street to see who walked it'};
   const tip=(c,avg,frac)=>{
     const people=[...c.who.entries()].map(([who,ids])=>{const v=idx.walkers[who]||{name:who};return `<span class="${v.group=='friend'?'friend':''}">${P.esc(v.name)}${ids.size>1?' ×'+ids.size:''}</span>`}).join('');
@@ -169,7 +168,7 @@ async function collective(idx){
         L.rectangle([[i*g.dLat,j*g.dLon],[(i+1)*g.dLat,(j+1)*g.dLon]],{stroke:false,fillOpacity:0}).bindTooltip(()=>tip(c,avg,c.n?c.st/c.n:0),{sticky:true,className:'gridtip',direction:'top',offset:[0,-8]}).addTo(layer)})}
     else P.drawGrid(layer,g,{calm:mode=='calm',tip});
     const calmN=[...g.cells.values()].filter(c=>c.n>=5&&c.sum/c.n<0&&c.st/c.n<.1).length,km=ws.reduce((a,w)=>a+w.gpx.dist,0),people=new Set(ws.map(w=>w.entry.who)).size;
-    $('cstats').innerHTML=`<span><b>${ws.length}</b>walks</span><span><b>${people}</b>${people>1?'people':'person'}</span><span><b>${(km/1000).toFixed(1)}</b>km</span><span><b>${g.cells.size}</b>pixels walked</span><span><b>${calmN}</b>calm pixels</span>`;
+    $('cstats').innerHTML=`<span><b>${ws.length}</b>walks</span><span><b>${people}</b>${people>1?'people':'person'}</span><span><b>${(km/1000).toFixed(1)}</b>km</span><span><b>${g.cells.size}</b>squares walked</span><span><b>${calmN}</b>calm squares</span>`;
     if(!fitted){ // open on the busiest part of the city (points within 2.5 km of the middle of everything)
       const pts=ws.flatMap(w=>w.gpx.pts.filter((q,i)=>i%15==0)),med=k=>pts.map(q=>q[k]).sort((a,b)=>a-b)[pts.length>>1],mid={lat:med('lat'),lon:med('lon')};
       const near=pts.filter(q=>P.hav(q,mid)<2500);map.fitBounds(L.latLngBounds((near.length>20?near:pts).map(q=>[q.lat,q.lon])),{padding:[20,20],maxZoom:17});fitted=true}

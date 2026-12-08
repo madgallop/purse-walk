@@ -14,7 +14,7 @@ P.clock = iso => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute:
 // calmer than baseline -> one hue, at baseline -> white, more stressed -> the other hue.
 // Add another entry here to offer a scheme switch next to the legend.
 P.SCHEMES = {
-  lime:  { name: 'Neon lime ↔ purple', calm: ['#b4ea14', '#dcfe73'], stress: ['#b77aff', '#6d1fe8'], flag: '#4b0fa8' }
+  lime:  { name: 'Neon lime ↔ purple', calm: ['#86bd00', '#c2ec3c'], stress: ['#b98bff', '#5a14d0'], flag: '#4b0fa8' }
 };
 P.MID = '#ffffff';
 P.STRESS_RISE = 10;   // % above your own normal sweat score that counts as "stressed" (same in the sketch)
@@ -25,13 +25,15 @@ P.scheme = P.SCHEMES[schemeKey]; P.schemeKey = schemeKey;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(P.lerp(v, B[i], k))).join(',')})` };
 // rise in %: +/-8% or more reaches the strongest colour
+// green below your normal, purple above it, meeting at your normal (no white, no grey in between).
+// calm = [strongest, at normal], stress = [at normal, strongest]
 P.rampColor = rise => {
-  const S = P.scheme, k = Math.max(-1, Math.min(1, rise / 8)), arm = k < 0 ? [P.MID, S.calm[1], S.calm[0]] : [P.MID, S.stress[0], S.stress[1]];
-  const x = Math.abs(k) * 2, i = Math.min(1, Math.floor(x)); return mix(arm[i], arm[i + 1], x - i);
+  const S = P.scheme, v = Math.max(-8, Math.min(8, rise));
+  return v < 0 ? mix(S.calm[1], S.calm[0], -v / 8) : mix(S.stress[0], S.stress[1], v / 8);
 };
 P.noData = r => !r || r.off || r.rise == null;
 P.col = r => P.noData(r) ? P.NODATA : r.st == 1 ? P.scheme.flag : P.rampColor(r.rise);
-P.rampCSS = () => 'linear-gradient(90deg,' + [-8, -5, -2.5, 0, 2.5, 5, 8].map(P.rampColor).join(',') + ')';
+P.rampCSS = () => `linear-gradient(90deg,${P.scheme.calm[0]},${P.scheme.calm[1]} 50%,${P.scheme.stress[0]} 50%,${P.scheme.stress[1]})`;
 // colour legend + scheme switch, filled into any .legend on the page
 P.legend = () => document.querySelectorAll('.legend').forEach(lg => {
   lg.querySelectorAll('.ramp').forEach(r => r.style.background = P.rampCSS());
@@ -69,6 +71,18 @@ P.petIcon = (id, pose) => { const k = id + pose; if (iconCache[k]) return iconCa
 
 // ---- files ----
 P.finishGpx = (pts, name) => { const t0 = pts[0].time; let d = 0; pts.forEach((p, i) => { p.s = p.time - t0; if (i) d += P.hav(pts[i - 1], p); p.d = d }); return { pts, t0, dur: pts.at(-1).s, dist: d, name } };
+// soften GPS wobble: each point becomes a weighted average of its neighbours within ~12 s
+// (distance and times stay from the real track; only the drawn shape is smoothed)
+P.SMOOTH_S = 12;
+P.smoothTrack = g => {
+  const p = g.pts, n = p.length, W = P.SMOOTH_S, lat = new Float64Array(n), lon = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let a = 0, b = 0, ws = 0;
+    for (let k = i - 1; k >= 0 && p[i].s - p[k].s <= W; k--) { const w = 1 - (p[i].s - p[k].s) / (W + 1); a += p[k].lat * w; b += p[k].lon * w; ws += w }
+    for (let k = i; k < n && p[k].s - p[i].s <= W; k++) { const w = 1 - (p[k].s - p[i].s) / (W + 1); a += p[k].lat * w; b += p[k].lon * w; ws += w }
+    lat[i] = a / ws; lon[i] = b / ws }
+  for (let i = 0; i < n; i++) { p[i].lat = lat[i]; p[i].lon = lon[i] }
+  return g;
+};
 P.parseGPX = txt => {
   const doc = new DOMParser().parseFromString(txt, 'application/xml');
   const els = [...doc.getElementsByTagName('trkpt')];
@@ -76,7 +90,7 @@ P.parseGPX = txt => {
   const pts = els.map(p => { const tm = p.getElementsByTagName('time')[0]; return { lat: +p.getAttribute('lat'), lon: +p.getAttribute('lon'), time: tm ? Date.parse(tm.textContent) / 1000 : NaN } });
   if (pts.some(p => isNaN(p.time))) throw Error('That GPX has no timestamps. Use "Export GPX" on the Strava activity itself, not a route.');
   const nm = doc.querySelector('trk > name') || doc.querySelector('name');
-  return P.finishGpx(pts, nm ? nm.textContent.trim() : 'Walk');
+  return P.smoothTrack(P.finishGpx(pts, nm ? nm.textContent.trim() : 'Walk'));
 };
 // returns {rows, abs, fixedN, offN, pet}
 P.parseCSV = txt => {

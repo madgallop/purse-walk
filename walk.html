@@ -2,8 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PURSE walk replay</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Modak&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/purse.css">
 <style>
 .top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
@@ -57,7 +56,7 @@ input[type=number]{width:92px;cursor:text}
       <button class="btn" id="oP" aria-label="Offset plus 5 seconds">+5</button> s</label>
   </div>
   <div class="fig strip"><svg id="chart" role="img" aria-label="Stress over time"></svg></div>
-  <div class="legend"><span>Calmer<span class="ramp"></span>More stressed</span><span>White = at your baseline · dashed = no reading</span><span>Shaded = stressed (10%+ sweatier than your normal)</span><span>Click the strip to jump · space to play</span></div>
+  <div class="legend"><span>Calmer<span class="ramp"></span>More stressed</span><span>Green = calmer than your normal · purple = sweatier · dashed = no reading</span><span>Shaded = stressed (10%+ sweatier than your normal)</span><span>Click the strip to jump · space to play</span></div>
 
   <section class="win editor" data-win="notes.exe" id="editor" hidden aria-labelledby="edHead">
     <div class="row"><h2 id="edHead" style="margin:0">Notes on this walk</h2><span class="draftflag" id="draftflag" hidden></span></div>
@@ -75,7 +74,7 @@ input[type=number]{width:92px;cursor:text}
         <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick this site's repo.</li>
         <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>. Nothing else.</li>
         <li>Generate it, copy it, paste it below and press <b>Keep key</b>.</li>
-        <li>Amy and friends need to be collaborators on the repo first (repo <b>Settings → Collaborators</b>), then each makes their own key.</li>
+        <li><b>Not the repo's owner (Amy)?</b> GitHub's fine-grained keys don't work on someone else's repo. Accept the collaborator invite, then make a <b>Tokens (classic)</b> key instead: <b>Generate new token (classic)</b>, tick only <b>public_repo</b>, generate, and paste it below.</li>
       </ol>
       <label class="f">Repo <small>owner/name</small><input type="text" id="ghRepo" autocomplete="off" spellcheck="false"></label>
       <label class="f">GitHub key <input type="password" id="ghKey" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
@@ -85,7 +84,7 @@ input[type=number]{width:92px;cursor:text}
 
   <details>
     <summary>How to read this</summary>
-    <p><b>Sweat score</b> is skin conductance in microsiemens (µS): how easily a tiny current passes through your skin. Sweat carries it, so higher means sweatier. People have different normal levels, so the map compares you only with <b>your own</b> recent normal: green is less sweaty than your normal, white is at it, purple is sweatier.</p>
+    <p><b>Sweat score</b> is skin conductance in microsiemens (µS): how easily a tiny current passes through your skin. Sweat carries it, so higher means sweatier. People have different normal levels, so the map compares you only with <b>your own</b> recent normal: green is less sweaty than your normal, purple is sweatier, and the colours meet in the middle at your normal.</p>
     <p><b>Stressed</b> means your sweat score is at least 10% above your own normal, and it ends once you're back below +5%. The same rule applies to everyone and every walk, including walks recorded before the purse switched to this rule. The animal on the map uses it too.</p>
     <p>The logger writes <code>unix_time</code> on every row, so a session file lines up with the Strava GPX by itself. Rows logged before the board knew the real time are re-timed from the <code>seconds</code> column. Readings with no skin contact are drawn as a dashed line.</p>
   </details>
