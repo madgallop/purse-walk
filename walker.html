@@ -24,7 +24,8 @@
 .walkcard a{font-weight:700;color:var(--pink);text-decoration:none;white-space:nowrap;padding:4px 0}
 .walkcard a:hover{text-decoration:underline}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.list{max-height:none}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="assets/chrome.css"></head><body>
 <nav class="nav" id="nav"><a class="logo" href="./">PURSE ✦</a></nav>
 <div class="band">
   <div class="head"><div class="bigpet" id="bigpet"></div><div><h1 id="title">Walks</h1><p class="sub">a personal stress map of the city</p></div></div>
@@ -33,7 +34,7 @@
     <div class="seg" role="group" aria-label="Map view">
       <button type="button" data-mode="one" aria-pressed="false">Each walk</button>
       <button type="button" data-mode="all" aria-pressed="true">All routes</button>
-      <button type="button" data-mode="heat" aria-pressed="false">Hotspots</button>
+      <button type="button" data-mode="heat" aria-pressed="false">Pixels</button>
     </div>
     <p id="modeNote"></p>
   </div>
@@ -53,7 +54,7 @@
     </ol>
   </details>
 </div>
-<footer class="band">Only this person's walks are on this map; nobody's walks are ever combined with anyone else's.</footer>
+<footer class="band">This page shows one person's walks. Everyone's walks together are on the <a href="./#collective">collective map</a>.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="assets/purse.js"></script>
@@ -62,15 +63,15 @@
 const P=PURSE,$=id=>document.getElementById(id);
 let walks=[],mode='all',sel=null,map=null,layer=null;
 const CELL=30; // metres per hotspot square
-const NOTES={one:'One walk at a time. Pick a walk from the list.',all:'Every walk on top of each other. Coloured by how far you were above or below your own baseline.',heat:`The city cut into ~${CELL} m squares, shaded by your average stress there. Faded squares have fewer readings.`};
-const LEG={one:'The line is coloured by stress second by second',all:'Each line is one walk, coloured by stress second by second',heat:'Square colour = average stress there; stronger colour = more time spent there'};
+const NOTES={one:'One walk at a time. Pick a walk from the list.',all:'Every walk on top of each other. Coloured by how far you were above or below your own baseline.',heat:`The city as ${CELL} m pixels: each square is ${CELL} m across on the ground, coloured by average stress there. Paler squares have fewer readings. Hover a pixel for details.`};
+const LEG={one:'The line is coloured by stress second by second',all:'Each line is one walk, coloured by stress second by second',heat:`Each pixel = ${CELL} × ${CELL} m · colour = average stress there · deep purple = stressed most of the time`};
 const pctTag=w=>w.stressed_pct==null?'<span class="tag" style="background:#b9a6c9">no stress data</span>':`<span class="tag" style="background:${w.stressed_pct>=15?'#4b0fa8':w.stressed_pct>=5?'#8b3dff':'#b48cff'}">${w.stressed_pct}% stressed</span>`;
 
 function render(){
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==mode));
   $('modeNote').textContent=NOTES[mode];$('legendNote').textContent=LEG[mode];
   document.querySelectorAll('.walkcard').forEach(c=>c.setAttribute('aria-pressed',mode=='one'&&c.dataset.id==sel));
-  if(!map)return;layer.clearLayers();
+  if(!map)return;layer.clearLayers();P.raster(map,mode=='heat');
   const ok=walks.filter(w=>w.gpx);let bounds=null;
   const grow=ll=>{const b=L.latLngBounds(ll);bounds=bounds?bounds.extend(b):b};
   if(mode=='one'){
@@ -83,25 +84,21 @@ function render(){
   }else if(mode=='all'){
     ok.forEach(w=>grow(P.drawRoute(layer,w,{weight:4,opacity:.85}).ll));
   }else{
-    // hotspot grid: average stress per square, across this person's walks only
-    const lat0=ok.length?ok[0].gpx.pts[0].lat:40.8,dLat=CELL/111320,dLon=CELL/(111320*Math.cos(lat0*Math.PI/180)),cells=new Map();
-    ok.forEach(w=>{w.gpx.pts.forEach(q=>{const r=P.readingAt(w.gpx,w.log,q.s);if(!r||r.off||r.rise==null)return;
-      const k=Math.floor(q.lat/dLat)+','+Math.floor(q.lon/dLon);let c=cells.get(k);if(!c)cells.set(k,c={sum:0,n:0,st:0,walks:new Set()});
-      c.sum+=r.rise;c.n++;c.st+=r.st==1;c.walks.add(w.entry.id)});grow(w.gpx.pts.map(q=>[q.lat,q.lon]))});
-    cells.forEach((c,k)=>{const [i,j]=k.split(',').map(Number),avg=c.sum/c.n,frac=c.st/c.n;
-      const color=frac>=.5?P.scheme.flag:P.rampColor(avg);
-      L.rectangle([[i*dLat,j*dLon],[(i+1)*dLat,(j+1)*dLon]],{stroke:true,color:'#fff',weight:1,fillColor:color,fillOpacity:.3+.55*Math.min(1,c.n/30)})
-       .bindTooltip(`Avg sweat rise ${avg>0?'+':''}${avg.toFixed(1)}%<br>Stressed ${Math.round(frac*100)}% of the time<br>${c.n} s here · ${c.walks.size} walk${c.walks.size>1?'s':''}`,{sticky:true}).addTo(layer)});
-    if(!cells.size)$('modeNote').textContent='No stress readings yet, so there are no hotspots to show.';
+    // 30 m pixels: average stress per square, across this person's walks only
+    const g=P.gridOf(ok,CELL),cells=g.cells;ok.forEach(w=>grow(w.gpx.pts.map(q=>[q.lat,q.lon])));
+    const byId=Object.fromEntries(ok.map(w=>[w.entry.id,w.entry]));
+    P.drawGrid(layer,g,{tip:(c,avg,frac)=>{const ids=[...c.who.values()].flatMap(x=>[...x]);
+      return `<b>${P.feel(avg)}</b>${avg!=null?` (${avg>0?'+':''}${avg.toFixed(1)}% sweat)`:''}<br>${c.n?`Stressed ${Math.round(frac*100)}% of the time here<br>`:''}${ids.map(id=>P.esc(P.label(byId[id]))).join(', ')}`}});
+    if(!cells.size)$('modeNote').textContent='No walks to grid yet.';
   }
   if(bounds)map.fitBounds(bounds,{padding:[40,40],maxZoom:17});
 }
 
 function cards(idxWalks){
   $('list').innerHTML=idxWalks.map(w=>{const pet=P.petSVG(w.pet??0,'a',3);return `<div class="walkcard" role="button" tabindex="0" data-id="${P.esc(w.id)}" aria-pressed="false">
-    <span class="pp">${pet.html}</span><b>${P.esc(w.name)}</b>
-    <span class="meta">${P.day(w.start)} · ${P.clock(w.start)}</span>
-    <span class="row">${P.km(w.distance_m)} · ${P.mins(w.duration_s)} ${pctTag(w)} <a href="walk.html?id=${encodeURIComponent(w.id)}">Replay ▸</a></span></div>`}).join('');
+    <span class="pp">${pet.html}</span><b>${P.esc(P.label(w))} ${P.obsChip(w)}</b>
+    <span class="meta">${P.subLabel(w)} · ${P.mins(w.duration_s)}</span>
+    <span class="row">${pctTag(w)} <a href="walk.html?id=${encodeURIComponent(w.id)}">Replay ▸</a></span></div>`}).join('');
   document.querySelectorAll('.walkcard').forEach(c=>{
     const pick=e=>{if(e.target.closest('a'))return;sel=c.dataset.id;mode='one';render()};
     c.onclick=pick;c.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}}});
@@ -115,14 +112,14 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.datase
     P.nav(idx.walkers,who);
     const person=idx.walkers[who];
     if(!person){$('title').textContent='Who?';$('status').innerHTML='No walker called that. Pick a name above.';$('stage').hidden=true;return}
-    const name=person.name;document.title=name+"'s walks · PURSE";$('title').textContent=name+"'s walks";$('folder').textContent=who;
+    const name=person.name;document.title=name+"'s walks · PURSE";$('title').textContent=name+"'s walks";$('folder').textContent=(person.group=='friend'?'friends/':'')+who;
     const mine=idx.walks.filter(w=>w.who==who);
     const pet=mine.find(w=>w.pet!=null);$('bigpet').innerHTML=P.petSVG(pet?pet.pet:0,'a',7).html;
     const tot=(k)=>mine.reduce((a,w)=>a+(w[k]||0),0),rd=tot('readings');
     const stressedS=mine.reduce((a,w)=>a+(w.stressed_pct||0)/100*(w.readings||0),0);
     $('stats').innerHTML=[['Walks',mine.length],['Distance',P.km(tot('distance_m'))],['Time walking',P.mins(tot('duration_s'))],['Time stressed',rd?Math.round(stressedS/rd*100)+'%':'—'],['Purse pet',P.PETS[pet?pet.pet:0].name]]
       .map(([k,v])=>`<div class="card"><small>${k}</small><span>${P.esc(v)}</span></div>`).join('');
-    if(!mine.length){$('stage').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>No walks yet.</b> Upload a Strava GPX and the purse's CSV into <code>data/${P.esc(who)}/</code> on GitHub and they'll show up here.</div>`;$('status').textContent='';return}
+    if(!mine.length){$('stage').innerHTML=`<div class="empty" style="grid-column:1/-1"><b>No walks yet.</b> Upload a Strava GPX and the purse's CSV into <code>data/${person.group=='friend'?'friends/':''}${P.esc(who)}/</code> on GitHub and they'll show up here.</div>`;$('status').textContent='';return}
     cards(mine);
     if(P.param('walk')){sel=P.param('walk');mode='one'}
     if(typeof L=='undefined')throw Error('The map library did not load. Check your internet connection.');
@@ -130,7 +127,7 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.datase
     let done=0;$('status').textContent=`Loading ${mine.length} walk${mine.length>1?'s':''}…`;
     walks=await Promise.all(mine.map(w=>P.loadWalk(w).then(d=>{$('status').textContent=`Loading walks… ${++done}/${mine.length}`;return d}).catch(e=>({entry:w,error:e.message}))));
     const bad=walks.filter(w=>w.error);
-    $('status').innerHTML=bad.length?`<span class="err">${bad.length} walk(s) could not load: ${P.esc(bad.map(b=>b.entry.name).join(', '))}</span>`:'';
+    $('status').innerHTML=bad.length?`<span class="err">${bad.length} walk(s) could not load: ${P.esc(bad.map(b=>P.label(b.entry)).join(', '))}</span>`:'';
     walks=walks.filter(w=>!w.error);render();
   }catch(e){$('status').innerHTML=`<span class="err">${P.esc(e.message.includes('walks.json')?'Could not load the walk archive. Open the live site, or run a local server (see README).':e.message)}</span>`}
 })();

@@ -8,9 +8,9 @@ A purse with a Grove GSR (skin conductance) sensor and an Arduino UNO Q. While y
 
 | Page | What it shows |
 | --- | --- |
-| `index.html` | Home: one card per person with their stats and latest walks |
-| `walker.html?who=madeleine` | One person's stress map, with three views: **Each walk**, **All routes** overlaid, **Hotspots** (average stress per ~30 m square). Only that person's walks, never mixed with anyone else's. |
-| `walk.html?id=…` | Replay of one walk: the pet walks the route while the line fills in by stress |
+| `index.html` | Home: the **collective map** (everyone's walks as 30 m pixels; hover a pixel to see who walked there), then a card per person and per friend |
+| `walker.html?who=madeleine` | One person's stress map, with three views: **Each walk**, **All routes** overlaid, **Pixels** (average stress per 30 × 30 m square). Only that person's walks. |
+| `walk.html?id=…` | Replay of one walk: the pet walks the route while the line fills in by stress. **✎ Edit notes** renames the walk, adds observations, and pins moments that pop up when the pet reaches them |
 
 ## How stress is measured
 
@@ -38,7 +38,13 @@ A purse with a Grove GSR (skin conductance) sensor and an Arduino UNO Q. While y
 
 File names don't matter: pairing is by time. A GPX with no matching log still shows as a grey route. Anything that couldn't be paired is listed under `problems` in `walks.json`.
 
-**A new person?** Make a folder `data/<name>/` with their files. They get their own page automatically.
+**A friend?** Make a folder for them inside `data/friends/` (for example `data/friends/maya/`) and upload their files there. They get their own page and join the collective map.
+
+## Notes on walks
+
+Walks are numbered per person (Walk №01, №02, …) unless someone gives them a name. On a walk's replay page, **✎ Edit notes** lets you rename it, write observations (shown when someone hovers the ✦ note), and **pin moments** at points of the walk; each moment pops up on the map when the pet walks past it.
+
+Notes live in `data/notes.json`. **Save to site** writes that file through GitHub, using a fine-grained personal access token with **Contents: Read and write** on this repo only (the editor explains how to make one). The token stays in that browser. Without a token, **Download notes.json** and upload it into `data/` by hand.
 
 ## One-time GitHub setup
 
@@ -57,9 +63,11 @@ python3 -m http.server 8000       # then open http://localhost:8000
 
 | Path | What it is |
 | --- | --- |
-| `assets/purse.js`, `assets/purse.css` | Shared code and styles: file parsing, stress colours, the LCD pets, the pink map |
+| `assets/purse.js`, `assets/purse.css` | Shared code and styles: file parsing, stress colours, the LCD pets, the map, the 30 m grid, notes |
 | `tools/build_walks.py` | Pairs GPX + CSV files and writes `walks.json` (standard-library Python) |
 | `data/<person>/` | Each person's GPX and CSV files |
+| `data/friends/<name>/` | Friends' GPX and CSV files, one folder per friend |
+| `data/notes.json` | Walk names, observations and pinned moments (written by the notes editor) |
 | `arduino/sketch/sketch.ino` | Runs on the board: reads the sensor, animates the bunny/turtle/gerbil, sends readings to the logger |
 | `arduino/python/main.py` | Runs on the UNO Q's Linux side: saves each session to `data/session_XXX.csv` with real clock time and the sensor setting |
 

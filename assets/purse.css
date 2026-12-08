@@ -9,7 +9,7 @@ body{margin:0;color:var(--ink);font:16px/1.55 "Outfit",system-ui,sans-serif;over
 a{color:var(--purple)}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1240px;margin:0 auto}
 .blocky{font-family:"Modak",Impact,sans-serif;font-weight:400}
-h1{font:400 clamp(40px,7vw,80px)/1 "Modak",Impact,sans-serif;margin:0;letter-spacing:.02em;background:linear-gradient(95deg,var(--pink),var(--purple) 60%,var(--deep));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #ff2fa055);text-wrap:balance}
+h1{font:400 clamp(40px,7vw,80px)/1 "Modak",Impact,sans-serif;margin:0;letter-spacing:.02em;color:var(--purple);text-wrap:balance}
 h2{font:400 clamp(20px,2.6vw,28px)/1.1 "Modak",sans-serif;color:var(--purple);margin:0 0 12px}
 .sub{font:400 clamp(15px,2vw,21px)/1.2 "Modak",sans-serif;color:var(--purple);margin:8px 0 0}
 /* top nav */
@@ -46,7 +46,7 @@ h2{font:400 clamp(20px,2.6vw,28px)/1.1 "Modak",sans-serif;color:var(--purple);ma
 .glitter i{position:absolute;width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tw var(--d) ease-in-out infinite;opacity:0}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 .ava{background:none;border:0}
-.ava svg{display:block;filter:drop-shadow(2px 3px 0 #ff2fa066)}
+.ava svg{display:block}
 .ava.st svg{animation:shake .12s linear infinite}
 @keyframes shake{0%{transform:translateX(-2px)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:10px;align-items:center}
@@ -60,6 +60,6 @@ footer{color:var(--mute);font-size:13px;padding-bottom:40px}
 /* the three pets, together at the bottom of every page */
 .petrow{display:flex;justify-content:center;align-items:flex-end;gap:clamp(18px,4vw,44px);padding:28px 16px 34px;margin-top:10px;border-top:3px dotted var(--lav)}
 .petrow figure{margin:0;display:grid;justify-items:center;gap:6px}
-.petrow svg{display:block;filter:drop-shadow(3px 4px 0 #ff2fa055)}
+.petrow svg{display:block}
 .petrow figcaption{font:400 15px/1 "Modak",sans-serif;color:var(--purple)}
 @media(prefers-reduced-motion:reduce){.glitter i{animation:none;opacity:.55}.ava.st svg{animation:none}}

@@ -14,7 +14,7 @@ P.clock = iso => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute:
 // calmer than baseline -> one hue, at baseline -> white, more stressed -> the other hue.
 // Add another entry here to offer a scheme switch next to the legend.
 P.SCHEMES = {
-  lime:  { name: 'Neon lime ↔ purple', calm: ['#38a80c', '#9cf72e'], stress: ['#b77aff', '#6d1fe8'], flag: '#4b0fa8' }
+  lime:  { name: 'Neon lime ↔ purple', calm: ['#b4ea14', '#dcfe73'], stress: ['#b77aff', '#6d1fe8'], flag: '#4b0fa8' }
 };
 P.MID = '#ffffff';
 P.STRESS_RISE = 10;   // % above your own normal sweat score that counts as "stressed" (same in the sketch)
@@ -61,8 +61,8 @@ P.PETS = [{ name: 'Bunny', a: [sitL, sitR], b: [leapL, leapR], s: [scaredL, scar
 P.petSVG = (id, pose = 'a', px = 5, pin = false) => {
   const chars = P.PETS[id in P.PETS ? id : 0][pose], st = pose == 's', pad = px + 1, W = (chars.length * 6 - 1) * px + pad * 2, H = 8 * px + pad * 2;
   let r = ''; chars.forEach((ch, c) => ch.forEach((row, y) => { for (let b = 4; b >= 0; b--) if (row >> b & 1) r += `<rect x="${pad + (c * 6 + 4 - b) * px}" y="${pad + y * px}" width="${px - .5}" height="${px - .5}"/>` }));
-  const fill = st ? '#ff2fa0' : '#6a1fd0';
-  return { W, H: H + (pin ? 8 : 0), html: `<svg width="${W}" height="${H + (pin ? 8 : 0)}" viewBox="0 0 ${W} ${H + (pin ? 8 : 0)}" aria-hidden="true">${pin ? `<path d="M${W / 2 - 6} ${H - 2}l6 9 6-9z" fill="${fill}"/>` : ''}<rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="${px + 3}" fill="${fill}" stroke="${st ? '#fff' : '#ff2fa0'}" stroke-width="3"/><g fill="${st ? '#fff' : '#ffc2ee'}">${r}</g></svg>` };
+  const fill = st ? '#8f00ff' : '#d0f53a';
+  return { W, H: H + (pin ? 8 : 0), html: `<svg width="${W}" height="${H + (pin ? 8 : 0)}" viewBox="0 0 ${W} ${H + (pin ? 8 : 0)}" aria-hidden="true">${pin ? `<path d="M${W / 2 - 6} ${H - 2}l6 9 6-9z" fill="${fill}"/>` : ''}<rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="${px + 3}" fill="${fill}" stroke="${st ? '#fff' : '#c9c5dc'}" stroke-width="3"/><g fill="${st ? '#d0f53a' : '#7a00ef'}">${r}</g></svg>` };
 };
 const iconCache = {};
 P.petIcon = (id, pose) => { const k = id + pose; if (iconCache[k]) return iconCache[k]; const s = P.petSVG(id, pose, 5, true); return iconCache[k] = L.divIcon({ className: 'ava' + (pose == 's' ? ' st' : ''), html: s.html, iconSize: [s.W, s.H], iconAnchor: [s.W / 2, s.H + 6] }) };
@@ -134,7 +134,86 @@ P.readingAt = (gpx, log, s, offset = 0) => {
 };
 
 // ---- the archive ----
-P.loadIndex = async () => { const r = await fetch('walks.json', { cache: 'no-cache' }); if (!r.ok) throw Error('Could not load walks.json'); return r.json() };
+P.loadIndex = async () => { const r = await fetch('walks.json', { cache: 'no-cache' }); if (!r.ok) throw Error('Could not load walks.json'); const idx = await r.json(); P.numberWalks(idx); await P.loadNotes(); return idx };
+
+// ---- notes: new names, observations and pinned moments ----
+// Saved in data/notes.json (shared, on the site). Edits you haven't saved yet live in this browser as drafts.
+const DRAFTS = 'purse-notes-draft';
+P.drafts = () => { try { return JSON.parse(localStorage.getItem(DRAFTS) || '{}') } catch (e) { return {} } };
+P.setDraft = (id, entry) => { const d = P.drafts(); if (entry) d[id] = entry; else delete d[id]; try { localStorage.setItem(DRAFTS, JSON.stringify(d)) } catch (e) {} if (P.notes) { if (entry) P.notes.walks[id] = { ...entry, _draft: true }; else if (P.saved) P.notes.walks[id] = P.saved.walks[id]; } };
+P.loadNotes = async () => {
+  let n = { walks: {} };
+  try { const r = await fetch('data/notes.json', { cache: 'no-cache' }); if (r.ok) n = await r.json() } catch (e) {}
+  n.walks = n.walks || {}; P.saved = JSON.parse(JSON.stringify(n));
+  const d = P.drafts(); let changed = false;
+  for (const k in d) { if (P.sameNote(d[k], n.walks[k])) { delete d[k]; changed = true } else n.walks[k] = { ...d[k], _draft: true } }
+  if (changed) try { localStorage.setItem(DRAFTS, JSON.stringify(d)) } catch (e) {}
+  return P.notes = n;
+};
+P.cleanNote = e => { e = e || {}; const o = {}; const t = (e.title || '').trim(), ob = (e.obs || '').trim(), m = (e.moments || []).filter(x => (x.text || '').trim()).map(x => ({ s: Math.round(x.s), text: x.text.trim() })).sort((a, b) => a.s - b.s);
+  if (t) o.title = t; if (ob) o.obs = ob; if (m.length) o.moments = m; return Object.keys(o).length ? o : null };
+P.sameNote = (a, b) => JSON.stringify(P.cleanNote(a)) == JSON.stringify(P.cleanNote(b));
+P.note = id => (P.notes && P.notes.walks[id]) || {};
+// walks are numbered per person, oldest first: Walk №01, №02 ...
+P.numberWalks = idx => { const by = {}; [...idx.walks].sort((a, b) => a.start < b.start ? -1 : 1).forEach(w => { by[w.who] = (by[w.who] || 0) + 1; w.no = by[w.who] }); return idx };
+P.partOfDay = iso => { const h = new Date(iso).getHours(); return h < 5 ? 'late night' : h < 11 ? 'morning' : h < 14 ? 'midday' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night' };
+P.autoLabel = w => 'Walk №' + String(w.no || 0).padStart(2, '0');
+P.label = w => (P.note(w.id).title || '').trim() || P.autoLabel(w);
+P.subLabel = w => `${new Date(w.start).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · ${P.partOfDay(w.start)} · ${P.km(w.distance_m)}`;
+P.obs = w => (P.note(w.id).obs || '').trim();
+// a hover bubble for a walk's observation (used on cards and lists)
+P.obsChip = w => { const o = P.obs(w); return o ? `<span class="obs" tabindex="0" data-obs="${P.esc(o)}" aria-label="Note: ${P.esc(o)}">✦ note</span>` : '' };
+P.whoName = (idx, who) => (idx.walkers[who] || { name: who }).name;
+
+// ---- saving notes straight to GitHub (so the site updates itself) ----
+P.gh = {
+  cfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('purse-gh') || '{}') } catch (e) {}
+    if (!c.repo) { const h = location.hostname.match(/^([^.]+)\.github\.io$/), seg = location.pathname.split('/').filter(Boolean)[0]; if (h) c.repo = h[1] + '/' + (seg && !seg.includes('.') ? seg : h[1] + '.github.io') }
+    return c },
+  setCfg(c) { try { localStorage.setItem('purse-gh', JSON.stringify(c)) } catch (e) {} },
+  enc(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s) },
+  dec(b64) { return new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0))) },
+  // read path, change it with fn(current), write it back as one commit
+  async update(path, fn, message) {
+    const c = P.gh.cfg(); if (!c.token || !c.repo) throw Error('Add your GitHub key first (open "Saving to the site" below).');
+    const url = `https://api.github.com/repos/${c.repo}/contents/${path}`, H = { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json' };
+    let sha = null, cur = null; const r = await fetch(url + '?t=' + Date.now(), { headers: H, cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); sha = j.sha; cur = JSON.parse(P.gh.dec(j.content)) }
+    else if (r.status == 401) throw Error('GitHub did not accept that key. Check it was copied fully.');
+    else if (r.status != 404) throw Error(`GitHub said ${r.status} when reading ${path}. Check the repo name (${c.repo}).`);
+    const next = fn(cur), body = { message, content: P.gh.enc(JSON.stringify(next, null, 2) + '\n') }; if (sha) body.sha = sha;
+    const w = await fetch(url, { method: 'PUT', headers: H, body: JSON.stringify(body) });
+    if (!w.ok) throw Error(w.status == 409 ? 'Someone else saved at the same moment. Press save again.' : w.status == 403 || w.status == 404 ? `That key can't write to ${c.repo}. It needs "Contents: Read and write" for this repo.` : 'GitHub said ' + w.status + ' when saving.');
+    return next;
+  }
+};
+
+// ---- 30 m grid: the city as pixels ----
+P.CELL = 30;   // metres on the ground per square
+// every GPS second lands in a square; squares remember who was there and how stressed they were (vs their own normal)
+P.gridOf = (walks, cell = P.CELL) => {
+  const lat0 = walks.length ? walks[0].gpx.pts[0].lat : 40.8, dLat = cell / 111320, dLon = cell / (111320 * Math.cos(lat0 * Math.PI / 180)), cells = new Map();
+  walks.forEach(w => { const who = w.entry.who; w.gpx.pts.forEach(q => {
+    const k = Math.floor(q.lat / dLat) + ',' + Math.floor(q.lon / dLon); let c = cells.get(k);
+    if (!c) cells.set(k, c = { sum: 0, n: 0, st: 0, secs: 0, who: new Map() });
+    c.secs++; if (!c.who.has(who)) c.who.set(who, new Set()); c.who.get(who).add(w.entry.id);
+    const r = P.readingAt(w.gpx, w.log, q.s); if (!r || r.off || r.rise == null) return; c.sum += r.rise; c.n++; c.st += r.st == 1 }) });
+  return { cells, dLat, dLon };
+};
+// draw a grid as crisp square pixels; calm=true greys out everything except calmer-than-normal squares
+P.drawGrid = (layer, g, { calm = false, tip } = {}) => {
+  const b = []; g.cells.forEach((c, k) => {
+    const [i, j] = k.split(',').map(Number), avg = c.n ? c.sum / c.n : null, frac = c.n ? c.st / c.n : 0;
+    let color = avg == null ? P.NODATA : frac >= .5 ? P.scheme.flag : P.rampColor(avg), op = avg == null ? .35 : .62 + .36 * Math.min(1, c.n / 20);
+    if (calm && !(avg != null && c.n >= 5 && avg < 0 && frac < .1)) { color = '#cbbde9'; op = .75 }
+    const sq = [[i * g.dLat, j * g.dLon], [(i + 1) * g.dLat, (j + 1) * g.dLon]]; b.push(sq[0], sq[1]);
+    const r = L.rectangle(sq, { stroke: false, fillColor: color, fillOpacity: op });
+    if (tip) r.bindTooltip(() => tip(c, avg, frac), { sticky: true, className: 'gridtip', direction: 'top', offset: [0, -8] });
+    r.addTo(layer) });
+  return b;
+};
+P.feel = avg => avg == null ? 'no reading' : avg <= -4 ? 'much calmer than usual' : avg <= -1 ? 'calmer than usual' : avg < 1.5 ? 'about normal' : avg < 5 ? 'a bit stressier than usual' : 'much stressier than usual';
+P.raster = (map, on) => map.getContainer().classList.toggle('raster', !!on);
 P.loadWalk = async w => {
   const get = async u => { const r = await fetch(u); if (!r.ok) throw Error('Could not load ' + u); return r.text() };
   const [g, c] = await Promise.all([get(w.gpx), w.csv ? get(w.csv) : null]);
@@ -159,7 +238,7 @@ P.makeMap = el => {
   };
   use(0);
   const g = document.createElement('div'); g.className = 'glitter';
-  const cols = ['#fff', '#fff', '#ff2fa0', '#8b3dff', '#c9a8ff']; let h = '';
+  const cols = ['#fff', '#fff', '#b56bff', '#8f00ff', '#c4f02a', '#c9c5dc']; let h = '';
   for (let i = 0; i < 34; i++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--s:${6 + Math.random() * 12 | 0}px;--c:${cols[i % 5]};--d:${(1.6 + Math.random() * 2.4).toFixed(2)}s;animation-delay:-${(Math.random() * 4).toFixed(2)}s"></i>`;
   g.innerHTML = h; map.getContainer().appendChild(g);
   new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
@@ -179,7 +258,8 @@ P.drawRoute = (layer, walk, { weight = 6, opacity = 1, halo = true, offset = 0 }
 P.nav = (walkers, active) => {
   const el = document.getElementById('nav'); if (!el) return;
   el.innerHTML = `<a class="logo" href="./">PURSE ✦</a><a class="pill" href="./"${active == 'home' ? ' aria-current="page"' : ''}>Home</a>` +
-    Object.entries(walkers || {}).map(([k, v]) => `<a class="pill" href="walker.html?who=${encodeURIComponent(k)}"${active == k ? ' aria-current="page"' : ''}>${P.esc(v.name)}'s walks</a>`).join('');
+    Object.entries(walkers || {}).filter(([k, v]) => v.group != 'friend').map(([k, v]) => `<a class="pill" href="walker.html?who=${encodeURIComponent(k)}"${active == k ? ' aria-current="page"' : ''}>${P.esc(v.name)}'s walks</a>`).join('') +
+    (Object.values(walkers || {}).some(v => v.group == 'friend') ? `<a class="pill" href="./#friends"${walkers[active] && walkers[active].group == 'friend' ? ' aria-current="page"' : ''}>Friends</a>` : '');
 };
 // ---- the turtle, bunny and gerbil walking together at the bottom of every page ----
 P.petRow = () => {
@@ -189,7 +269,19 @@ P.petRow = () => {
   draw(0); document.body.appendChild(row);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { let f = 0; setInterval(() => draw(++f), 520) }
 };
-const ready = () => { P.petRow(); P.legend() };
+// chrome titles: copy each h1's text into data-text so CSS can draw the chrome rim behind it
+P.chromeTitles = () => document.querySelectorAll('h1').forEach(h => { const sync = () => { if (h.dataset.text !== h.textContent) h.dataset.text = h.textContent }; sync(); new MutationObserver(sync).observe(h, { childList: true, characterData: true, subtree: true }) });
+// floating bubble for observation notes (works inside scrolling lists too)
+P.noteTips = () => {
+  const tip = document.createElement('div'); tip.className = 'floattip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  const show = el => { tip.textContent = el.dataset.obs; tip.classList.add('on'); const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, r.left)) + 'px'; tip.style.top = (r.top - th - 8 < 8 ? r.bottom + 8 : r.top - th - 8) + 'px' };
+  const hide = () => tip.classList.remove('on');
+  const on = e => { const el = e.target.closest && e.target.closest('[data-obs]'); el ? show(el) : hide() };
+  document.addEventListener('mouseover', on); document.addEventListener('focusin', on); document.addEventListener('scroll', hide, true);
+  document.addEventListener('keydown', e => e.key == 'Escape' && hide());
+};
+const ready = () => { P.petRow(); P.legend(); P.chromeTitles(); P.noteTips() };
 if (document.readyState == 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 return P;
 })();

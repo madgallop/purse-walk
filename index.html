@@ -3,12 +3,13 @@
 <title>PURSE · stress maps of the city</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Modak&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="assets/purse.css">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 40px;align-items:center;padding-top:clamp(24px,5vw,60px)}
 .hero h1{font-size:clamp(64px,13vw,150px)}
 .hero p.lede{font-size:clamp(17px,1.8vw,20px);max-width:52ch;margin:16px 0 0}
-.purse{width:100%;max-width:400px;justify-self:center;filter:drop-shadow(8px 10px 0 #ff2fa033)}
+.purse{width:100%;max-width:400px;justify-self:center}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:8px}
 .person{background:var(--panel);border:3px solid var(--purple);border-radius:26px;padding:22px;box-shadow:7px 7px 0 var(--pink);display:grid;gap:14px}
 .person .who{display:flex;gap:16px;align-items:center}
@@ -27,8 +28,11 @@
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;counter-reset:s;padding:0;margin:0;list-style:none}
 .steps li{background:var(--panel);border:2.5px solid var(--purple);border-radius:18px;padding:16px;box-shadow:3px 3px 0 var(--lav);counter-increment:s}
 .steps li::before{content:counter(s);font:400 28px/1 "Modak",sans-serif;color:var(--pink);display:block;margin-bottom:6px}
+.cintro{max-width:66ch;margin:0;font-size:17px}
+.friends .person{box-shadow:none}
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.purse{max-width:300px}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="assets/chrome.css"></head><body>
 <nav class="nav" id="nav"><a class="logo" href="./">PURSE ✦</a></nav>
 <header class="band hero">
   <div>
@@ -85,23 +89,46 @@
   </svg>
 </header>
 
-<main class="band">
+<main class="band" id="collective">
+  <h2>The collective map</h2>
+  <p class="cintro">Everyone's walks on one map, cut into pixels 30 m across. Each person is compared with their own normal, so a green pixel means whoever walked there was calmer than usual. Hover a pixel to see who walked there. Together the pixels point to the least stressful ways across the city.</p>
+  <div class="cmap-bar">
+    <div class="seg" role="group" aria-label="Collective map view">
+      <button type="button" data-cmode="grid" aria-pressed="true">Pixels</button>
+      <button type="button" data-cmode="calm" aria-pressed="false">Calm streets</button>
+      <button type="button" data-cmode="routes" aria-pressed="false">Routes</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Whose walks to include"></div>
+  </div>
+  <p class="status" id="cstatus">Loading everyone's walks…</p>
+  <div class="map big" id="cmap" data-win="collective_map.exe" role="img" aria-label="Map of everyone's walks as 30 metre pixels coloured by stress"></div>
+  <div class="cstats" id="cstats"></div>
+  <div class="legend"><span>Calmer than usual<span class="ramp"></span>Stressier than usual</span><span id="cnote">Each pixel is 30 × 30 m · deep purple = stressed most of the time there</span></div>
+</main>
+
+<section class="band">
   <h2>Whose walks?</h2>
   <p class="status" id="status">Loading the archive…</p>
   <div class="people" id="people"></div>
-</main>
+</section>
+
+<section class="band friends" id="friends">
+  <h2>Friends' walks</h2>
+  <div class="people" id="friendlist"></div>
+</section>
 
 <section class="band">
   <h2>Add a walk</h2>
   <ol class="steps">
     <li><b>Walk with the purse on</b> and record on Strava. Connect the board to your phone hotspot so it knows the time.</li>
     <li><b>Export the GPX</b> from the Strava activity (⋯ → Export GPX) and copy the walk's <code>session_XXX.csv</code> off the purse.</li>
-    <li><b>Upload both</b> into your folder on GitHub (<code>data/madeleine/</code> or <code>data/amy/</code>): Add file → Upload files → Commit.</li>
+    <li><b>Upload both</b> into your folder on GitHub (<code>data/madeleine/</code> or <code>data/amy/</code>; friends go in <code>data/friends/their-name/</code>): Add file → Upload files → Commit.</li>
     <li><b>Wait a minute.</b> The site pairs the two files by time and your walk appears on your page.</li>
   </ol>
 </section>
 <footer class="band">Made with a Grove GSR sensor, an Arduino UNO Q and a lot of glitter. Maps © Esri and OpenStreetMap contributors.</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="assets/purse.js"></script>
 <script>
 {
@@ -111,21 +138,64 @@ const P=PURSE,$=id=>document.getElementById(id);
 const pix=(id,pose,px,fill)=>P.petSVG(id,pose,px).html.replace(/<svg[^>]*>|<\/svg>/g,'').replace(/<rect x="1.5"[^>]*\/>/,'').replace(/<g fill="[^"]*">/,`<g fill="${fill}">`);
 $('lcdpet').innerHTML=pix(0,'a',3,'#cfe0ff');
 $('etch').innerHTML=`<g transform="translate(64 330)">${pix(1,'a',3,'#c9b3f3')}</g><g transform="translate(126 330)">${pix(0,'a',3,'#c9b3f3')}</g><g transform="translate(170 330)">${pix(2,'a',3,'#c9b3f3')}</g>`;
+// ---- the collective map: everyone's walks as 30 m pixels ----
+async function collective(idx){
+  const st=$('cstatus');
+  if(typeof L=='undefined'){st.textContent='The map library did not load. Check your internet connection.';return}
+  if(!idx.walks.length){st.textContent='No walks yet.';$('cmap').hidden=true;return}
+  const map=P.makeMap($('cmap')),layer=L.layerGroup().addTo(map);
+  let done=0,mode='grid',fitted=false;const on=new Set(Object.keys(idx.walkers));
+  st.textContent=`Loading ${idx.walks.length} walks…`;
+  const all=(await Promise.all(idx.walks.map(w=>P.loadWalk(w).then(d=>{st.textContent=`Loading walks… ${++done}/${idx.walks.length}`;return d}).catch(()=>null)))).filter(Boolean);
+  st.textContent='';
+  const cnt=who=>all.filter(w=>w.entry.who==who).length;
+  $('chips').innerHTML=Object.entries(idx.walkers).filter(([k])=>cnt(k)).sort((a,b)=>(a[1].group=='friend')-(b[1].group=='friend'))
+    .map(([k,v])=>`<button type="button" class="chip" data-who="${P.esc(k)}" aria-pressed="true">${P.esc(v.name)} <small>${cnt(k)}</small></button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.who;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));draw()});
+  document.querySelectorAll('[data-cmode]').forEach(b=>b.onclick=()=>{mode=b.dataset.cmode;document.querySelectorAll('[data-cmode]').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()});
+  const NOTE={grid:'Each pixel is 30 × 30 m · deep purple = stressed most of the time there',
+    calm:'Green pixels: calmer than usual for whoever walked there, and almost never stressed. White pixels: everything else.',
+    routes:'Every walk as a line, coloured by stress second by second · hover a street to see who walked it'};
+  const tip=(c,avg,frac)=>{
+    const people=[...c.who.entries()].map(([who,ids])=>{const v=idx.walkers[who]||{name:who};return `<span class="${v.group=='friend'?'friend':''}">${P.esc(v.name)}${ids.size>1?' ×'+ids.size:''}</span>`}).join('');
+    return `<b>Walked here</b><div class="who">${people}</div>${avg==null?'No stress readings here':`<b>${P.feel(avg)}</b> (${avg>0?'+':''}${avg.toFixed(1)}% sweat)<br>Stressed ${Math.round(frac*100)}% of the time`}`};
+  function draw(){
+    layer.clearLayers();P.raster(map,mode!='routes');$('cnote').textContent=NOTE[mode];
+    const ws=all.filter(w=>on.has(w.entry.who));
+    if(!ws.length){$('cstats').innerHTML='Pick at least one person above.';return}
+    const g=P.gridOf(ws);
+    if(mode=='routes'){ws.forEach(w=>P.drawRoute(layer,w,{weight:3,opacity:.9,halo:false}));
+      g.cells.forEach((c,k)=>{const [i,j]=k.split(',').map(Number);const avg=c.n?c.sum/c.n:null;
+        L.rectangle([[i*g.dLat,j*g.dLon],[(i+1)*g.dLat,(j+1)*g.dLon]],{stroke:false,fillOpacity:0}).bindTooltip(()=>tip(c,avg,c.n?c.st/c.n:0),{sticky:true,className:'gridtip',direction:'top',offset:[0,-8]}).addTo(layer)})}
+    else P.drawGrid(layer,g,{calm:mode=='calm',tip});
+    const calmN=[...g.cells.values()].filter(c=>c.n>=5&&c.sum/c.n<0&&c.st/c.n<.1).length,km=ws.reduce((a,w)=>a+w.gpx.dist,0),people=new Set(ws.map(w=>w.entry.who)).size;
+    $('cstats').innerHTML=`<span><b>${ws.length}</b>walks</span><span><b>${people}</b>${people>1?'people':'person'}</span><span><b>${(km/1000).toFixed(1)}</b>km</span><span><b>${g.cells.size}</b>pixels walked</span><span><b>${calmN}</b>calm pixels</span>`;
+    if(!fitted){ // open on the busiest part of the city (points within 2.5 km of the middle of everything)
+      const pts=ws.flatMap(w=>w.gpx.pts.filter((q,i)=>i%15==0)),med=k=>pts.map(q=>q[k]).sort((a,b)=>a-b)[pts.length>>1],mid={lat:med('lat'),lon:med('lon')};
+      const near=pts.filter(q=>P.hav(q,mid)<2500);map.fitBounds(L.latLngBounds((near.length>20?near:pts).map(q=>[q.lat,q.lon])),{padding:[20,20],maxZoom:17});fitted=true}
+  }
+  draw();
+}
+
 (async()=>{
   try{
     const idx=await P.loadIndex();P.nav(idx.walkers,'home');
     const people=Object.entries(idx.walkers);
     if(!people.length){$('status').textContent='No walkers yet. Make a folder for each person in data/.';return}
     $('status').textContent='';
-    $('people').innerHTML=people.map(([who,v])=>{
+    const card=([who,v])=>{
       const mine=idx.walks.filter(w=>w.who==who),pet=mine.find(w=>w.pet!=null),petId=pet?pet.pet:0;
       const km=mine.reduce((a,w)=>a+w.distance_m,0),rd=mine.reduce((a,w)=>a+(w.readings||0),0),st=mine.reduce((a,w)=>a+(w.stressed_pct||0)/100*(w.readings||0),0);
-      const href=`walker.html?who=${encodeURIComponent(who)}`;
+      const href=`walker.html?who=${encodeURIComponent(who)}`,folder=(v.group=='friend'?'friends/':'')+who;
       return `<article class="person"><div class="who">${P.petSVG(petId,'a',6).html}<div><h2>${P.esc(v.name)}'s walks</h2><span style="color:var(--mute)">${mine.length?'Purse pet: '+P.PETS[petId].name:'No walks yet'}</span></div></div>
         <div class="mini"><div><small>Walks</small><b>${mine.length}</b></div><div><small>Distance</small><b>${P.km(km)}</b></div><div><small>Stressed</small><b>${rd?Math.round(st/rd*100)+'%':'—'}</b></div></div>
-        ${mine.length?`<ul>${mine.slice(0,3).map(w=>`<li><a href="walk.html?id=${encodeURIComponent(w.id)}"><b>${P.esc(w.name)}</b><span>${P.day(w.start)} · ${P.km(w.distance_m)}</span></a></li>`).join('')}</ul>`
-          :`<p class="empty" style="margin:0">Upload your first GPX + CSV into <code>data/${P.esc(who)}/</code>.</p>`}
-        <a class="btn main go" href="${href}">${mine.length?'Stress map ▸':'Open page ▸'}</a></article>`}).join('');
+        ${mine.length?`<ul>${mine.slice(0,3).map(w=>`<li><a href="walk.html?id=${encodeURIComponent(w.id)}"><b class="walklabel">${P.esc(P.label(w))}</b><span>${P.subLabel(w)}</span></a>${P.obsChip(w)?`<div style="margin:4px 0 0 12px">${P.obsChip(w)}</div>`:''}</li>`).join('')}</ul>`
+          :`<p class="empty" style="margin:0">Upload your first GPX + CSV into <code>data/${P.esc(folder)}/</code>.</p>`}
+        <a class="btn main go" href="${href}">${mine.length?'Stress map ▸':'Open page ▸'}</a></article>`};
+    $('people').innerHTML=people.filter(([k,v])=>v.group!='friend').map(card).join('');
+    const fr=people.filter(([k,v])=>v.group=='friend');
+    $('friendlist').innerHTML=fr.length?fr.map(card).join(''):`<p class="empty" style="margin:0;grid-column:1/-1"><b>No friends' walks yet.</b> Give each friend a folder named after them inside <code>data/friends/</code> (like <code>data/friends/maya/</code>) and upload their GPX + CSV there. Their walks join the collective map.</p>`;
+    collective(idx);
   }catch(e){$('status').innerHTML=`<span class="err">${P.esc(e.message.includes('walks.json')?'Could not load the walk archive. Open the live site, or run a local server (see README).':e.message)}</span>`}
 })();
 }

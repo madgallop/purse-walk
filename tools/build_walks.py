@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build walks.json, the list of walks the site shows.
 
-Each person has a folder in data/ (data/madeleine, data/amy, ...). Drop a
-walk's two files into your folder, with any names:
+Each person has a folder in data/ (data/madeleine, data/amy, ...). Friends
+get a folder each inside data/friends/ (data/friends/maya, ...). Drop a
+walk's two files into the person's folder, with any names:
 
     the Strava export   (.gpx)
     the purse log       (.csv from the board, e.g. session_004.csv)
@@ -123,11 +124,35 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "walk"
 
 
+FRIENDS = "friends"   # data/friends/<name>/ holds friends' walks, one folder per friend
+
+
+def people():
+    """(folder, group) for every walker: data/<name>/ is "core", data/friends/<name>/ is "friend"."""
+    out = []
+    for p in sorted(WALKS.iterdir()):
+        if not p.is_dir() or p.name.startswith("."):
+            continue
+        if p.name.lower() == FRIENDS:
+            out += [(f, "friend") for f in sorted(p.iterdir()) if f.is_dir() and not f.name.startswith(".")]
+        else:
+            out.append((p, "core"))
+    return out
+
+
 def main():
     walkers, walks, problems = {}, [], []
-    for person in sorted(p for p in WALKS.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        who = person.name.lower()
-        walkers[who] = {"name": person.name.replace("-", " ").replace("_", " ").title()}
+    friends_dir = WALKS / FRIENDS
+    if friends_dir.is_dir():
+        for f in sorted(friends_dir.iterdir()):
+            if f.is_file() and f.suffix.lower() in (".gpx", ".csv"):
+                problems.append({"who": FRIENDS, "file": f.relative_to(ROOT).as_posix(),
+                                 "problem": "friends' files go in a folder named after the friend, e.g. data/friends/maya/"})
+    for person, group in people():
+        who = slug(person.name)
+        if who in walkers:          # a friend with the same name as someone else
+            who = f"{who}-friend"
+        walkers[who] = {"name": person.name.replace("-", " ").replace("_", " ").title(), "group": group}
         gpxs, csvs = [], []
         for f in sorted(person.rglob("*")):
             rel = f.relative_to(ROOT).as_posix()

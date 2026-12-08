@@ -1,14 +1,62 @@
 {
- "generated": "2026-12-08T14:39:14Z",
+ "generated": "2026-12-08T21:53:34Z",
  "walkers": {
   "amy": {
-   "name": "Amy"
+   "name": "Amy",
+   "group": "core"
+  },
+  "zane": {
+   "name": "Zane",
+   "group": "friend"
   },
   "madeleine": {
-   "name": "Madeleine"
+   "name": "Madeleine",
+   "group": "core"
   }
  },
  "walks": [
+  {
+   "who": "zane",
+   "name": "Zane walk",
+   "gpx": "data/friends/zane/zane_12_08_class.gpx",
+   "csv": "data/friends/zane/zane_12_08_class.csv",
+   "start": "2026-12-08T21:06:33Z",
+   "duration_s": 751,
+   "distance_m": 1030,
+   "bbox": [
+    40.806403,
+    -73.963502,
+    40.808755,
+    -73.961015
+   ],
+   "readings": 734,
+   "stressed_pct": 11.3,
+   "avg_rise": 0.9,
+   "pet": 2,
+   "gsr_cal": 653.0,
+   "id": "zane/2026-12-08-zane-walk"
+  },
+  {
+   "who": "madeleine",
+   "name": "Afternoon Walk",
+   "gpx": "data/madeleine/madeleine_12_08_school.gpx",
+   "csv": "data/madeleine/walk_12_08_school.csv",
+   "start": "2026-12-08T18:09:03Z",
+   "duration_s": 1113,
+   "distance_m": 1704,
+   "bbox": [
+    40.806102,
+    -73.961253,
+    40.811252,
+    -73.949858
+   ],
+   "readings": 1107,
+   "stressed_pct": 15.0,
+   "avg_rise": -0.3,
+   "pet": 2,
+   "gsr_cal": 653.0,
+   "id": "madeleine/2026-12-08-afternoon-walk"
+  },
   {
    "who": "madeleine",
    "name": "Sunset walk",
@@ -29,6 +77,27 @@
    "pet": 2,
    "gsr_cal": 544.0,
    "id": "madeleine/2026-12-07-sunset-walk"
+  },
+  {
+   "who": "amy",
+   "name": "Afternoon Walk",
+   "gpx": "data/amy/amy_12_07_afternoon.gpx",
+   "csv": "data/amy/amy_12_07_afternoon.csv",
+   "start": "2026-12-07T19:51:45Z",
+   "duration_s": 788,
+   "distance_m": 1561,
+   "bbox": [
+    40.801882,
+    -73.964018,
+    40.80842,
+    -73.960842
+   ],
+   "readings": 783,
+   "stressed_pct": 18.3,
+   "avg_rise": 1.7,
+   "pet": 0,
+   "gsr_cal": 544.0,
+   "id": "amy/2026-12-07-afternoon-walk"
   },
   {
    "who": "amy",
@@ -241,11 +310,5 @@
    "id": "amy/2026-12-01-afternoon-walk"
   }
  ],
- "problems": [
-  {
-   "who": "amy",
-   "file": "data/amy/amy_12_07_afternoon.csv",
-   "problem": "no GPX overlaps this log's times"
-  }
- ]
+ "problems": []
 }
