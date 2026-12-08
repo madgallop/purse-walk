@@ -26,7 +26,8 @@ A purse with a Grove GSR (skin conductance) sensor and an Arduino UNO Q. While y
 | Walks | GSR_CAL |
 | --- | --- |
 | Dec 1, 2026 and before (old screw setting) | 600 |
-| Dec 2, 2026 onwards | 544 |
+| Dec 2 – Dec 7, 2026 | 544 |
+| Dec 8, 2026 onwards | 653 |
 
 ## Adding a walk
 

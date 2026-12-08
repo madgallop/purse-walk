@@ -54,8 +54,8 @@ const float CALM_SLOWDOWN = 2.0;       // calm mode moves this many times slower
 // MUST equal the raw reading with NO fingers on the pads. Re-measure it
 // whenever anyone turns the sensor's little screw. It is saved with every
 // walk (gsr_cal column) so walks with different settings can be told apart.
-//   Dec 1, 2026 (old screw setting): 600     Dec 2, 2026 onwards: 544
-const float GSR_CAL = 544.0;
+//   Dec 1, 2026: 600     Dec 2-7, 2026: 544     Dec 8, 2026 onwards: 653
+const float GSR_CAL = 653.0;
 // ---------------------------------------------
 
 enum Animal { BUNNY, TURTLE, GERBIL };
